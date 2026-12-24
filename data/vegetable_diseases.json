@@ -1,0 +1,1016 @@
+{
+  "Beans___Angular_leaf_spot": {
+    "common_name": "Beans — Angular Leaf Spot",
+    "crop": "Beans & Peas",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Fungus (Pseudocercospora griseola)",
+    "symptoms": [
+      "Angular brown to gray-black lesions sharply bounded by leaf veins.",
+      "Lesions coalesce under humid conditions, causing leaf yellowing and premature defoliation.",
+      "Reddish-brown circular spots may also appear on bean pods."
+    ],
+    "medications": [
+      "Amistar Top (Syngenta Pakistan, 20 mL per 20L tank) — systemic foliar spray",
+      "Dithane M-45 (Mancozeb) or Antracol (Propineb, 50 g per 20L tank) every 7–10 days",
+      "Kocide 3000 / Copper Oxychloride (45 g per 20L tank) — organic option"
+    ],
+    "treatment": [
+      "Spray mancozeb or azoxystrobin thoroughly on upper and lower leaf surfaces at first symptom.",
+      "Remove and destroy heavily infected lower leaves; avoid handling wet foliage.",
+      "Avoid overhead sprinkler irrigation."
+    ],
+    "prevention": [
+      "Use certified disease-free bean seed and rotate out of legumes for 2–3 years.",
+      "Plow under or remove infected crop residue after harvest.",
+      "Space rows generously for rapid morning foliage drying."
+    ]
+  },
+  "Beans___Bean_rust": {
+    "common_name": "Beans — Bean Rust",
+    "crop": "Beans & Peas",
+    "is_healthy": false,
+    "severity": "Moderate to High",
+    "visual_pattern": "rust_pustules",
+    "pathogen_or_cause": "Fungus (Uromyces appendiculatus)",
+    "symptoms": [
+      "Tiny pale spots that erupt into powdery cinnamon-brown rust pustules on leaf undersides.",
+      "Yellow halos surround each pustule; severe infection causes leaf curling and drying."
+    ],
+    "medications": [
+      "Tilt (Propiconazole, Syngenta Pakistan, 20 mL) or Folicur (Tebuconazole, Bayer, 20 mL per 20L tank)",
+      "Kavach (Chlorothalonil, 40 g per 20L tank) or Dithane M-45 (50 g per 20L tank)",
+      "Thiovit Jet / Kumulus DF (Sulfur 80%, 40 g per 20L tank) — organic rust spray"
+    ],
+    "treatment": [
+      "Apply sulfur, chlorothalonil, or a triazole fungicide at the earliest appearance of pustules.",
+      "Remove severely rusted leaves in small garden plots."
+    ],
+    "prevention": [
+      "Plant rust-resistant bean varieties.",
+      "Avoid overhead watering late in the day and rotate crops for 2+ years."
+    ]
+  },
+  "Beans___Powdery_mildew": {
+    "common_name": "Beans & Peas — Powdery Mildew",
+    "crop": "Beans & Peas",
+    "is_healthy": false,
+    "severity": "Moderate",
+    "visual_pattern": "powdery_mildew",
+    "pathogen_or_cause": "Fungus (Erysiphe pisi / E. polygoni)",
+    "symptoms": [
+      "White, talcum-like powdery fungal coating across upper leaf surfaces and pods.",
+      "Leaves turn pale yellow, dry, and shed early."
+    ],
+    "medications": [
+      "Thiovit Jet / Kumulus DF (Sulfur 80%, 40 g per 20L tank) — spray in cool morning",
+      "Amistar Top or Score (Syngenta Pakistan, 20 mL per 20L tank)",
+      "Neem Oil (80 mL per 20L tank) — organic spray"
+    ],
+    "treatment": [
+      "Spray wettable sulfur or potassium bicarbonate thoroughly every 7 days.",
+      "Improve airflow by weeding and removing overcrowded lower shoots."
+    ],
+    "prevention": [
+      "Choose powdery-mildew-resistant pea and bean cultivars.",
+      "Plant in full sun and avoid late-season overcrowding."
+    ]
+  },
+  "Beans___healthy": {
+    "common_name": "Beans & Peas — Healthy",
+    "crop": "Beans & Peas",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Uniformly green trifoliate leaves with no angular lesions, rust pustules, or white mildew."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "No treatment needed; continue weekly scouting."
+    ],
+    "prevention": [
+      "Water at root zone in the morning and rotate legumes every 2–3 years."
+    ]
+  },
+  "Cucumber___Downy_mildew": {
+    "common_name": "Cucumber — Downy Mildew",
+    "crop": "Cucumber",
+    "is_healthy": false,
+    "severity": "Critical",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Oomycete (Pseudoperonospora cubensis)",
+    "symptoms": [
+      "Yellow-to-brown angular mosaic patches bounded by leaf veins on the upper surface.",
+      "Purplish-gray fuzzy sporulation on the underside during humid mornings.",
+      "Leaves rapidly shrivel and collapse ('wildfire' appearance)."
+    ],
+    "medications": [
+      "Ridomil Gold (Syngenta Pakistan, 50 g per 20L tank) or Curzate M8 (Corteva, 50 g per 20L tank)",
+      "Revus (Mandipropamid, Syngenta, 20 mL per 20L tank) or Acrobat MZ (BASF, 50 g per 20L tank)",
+      "Kavach (Chlorothalonil, 40 g) + Copper Oxychloride (40 g per 20L tank)"
+    ],
+    "treatment": [
+      "Spray oomycete-specific fungicides immediately (standard powdery mildew sprays like sulfur do NOT stop downy mildew).",
+      "Remove heavily blighted older leaves and increase trellis airflow."
+    ],
+    "prevention": [
+      "Grow downy-mildew-resistant cucumber cultivars.",
+      "Trellis vines vertically and water only at soil level in the morning."
+    ]
+  },
+  "Cucumber___Powdery_mildew": {
+    "common_name": "Cucumber — Powdery Mildew",
+    "crop": "Cucumber",
+    "is_healthy": false,
+    "severity": "Moderate to High",
+    "visual_pattern": "powdery_mildew",
+    "pathogen_or_cause": "Fungus (Podosphaera xanthii)",
+    "symptoms": [
+      "White powdery circular patches on upper and lower cucumber leaf surfaces.",
+      "Infected leaves turn yellow, brown, and brittle, exposing fruit to sunscald."
+    ],
+    "medications": [
+      "Thiovit Jet / Kumulus DF (Sulfur 80%, 40 g per 20L tank — spray before afternoon heat)",
+      "Neem Oil or Potassium Bicarbonate (60–80 mL per 20L tank) — organic spray",
+      "Amistar Top / Score (Syngenta Pakistan, 20 mL per 20L tank) — severe mildew"
+    ],
+    "treatment": [
+      "Apply potassium bicarbonate, neem oil, or labeled systemic fungicide every 7 days.",
+      "Prune heavily coated oldest basal leaves."
+    ],
+    "prevention": [
+      "Plant PMR (Powdery Mildew Resistant) cucumber varieties with wide spacing.",
+      "Avoid shaded, stagnant planting locations."
+    ]
+  },
+  "Cucumber___Mosaic_virus": {
+    "common_name": "Cucumber — Mosaic Virus / Yellowing",
+    "crop": "Cucumber",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "chlorosis_viral",
+    "pathogen_or_cause": "Cucumber Mosaic Virus (CMV, aphid-transmitted) or Nutrient Chlorosis",
+    "symptoms": [
+      "Light and dark green mottled mosaic patterns, yellowing, and leaf curling.",
+      "Stunted vines and bumpy, mottled ('white pickle') fruit."
+    ],
+    "medications": [
+      "No spray cures virus — uproot early infected vines to save remaining crop",
+      "Confidor (Imidacloprid, 20 mL) or Mospilan (Acetamiprid, 15 g per 20L tank) — kills aphids",
+      "Neem Oil (80 mL per 20L tank) — organic aphid & whitefly repellent"
+    ],
+    "treatment": [
+      "Control aphids promptly and pull out virus-confirmed plants to protect healthy vines.",
+      "Sanitize hands and shears with 10% bleach between plants."
+    ],
+    "prevention": [
+      "Plant CMV-resistant cucumber hybrids and use silver reflective mulch to repel aphids.",
+      "Control perennial weeds near garden borders."
+    ]
+  },
+  "Cucumber___healthy": {
+    "common_name": "Cucumber — Healthy",
+    "crop": "Cucumber",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Broad, vibrant green cucumber leaves with intact margins and no angular spots or white mildew."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "Continue routine scouting on leaf undersides during humid periods."
+    ],
+    "prevention": [
+      "Trellis vines and irrigate at the root zone in the morning."
+    ]
+  },
+  "Cabbage_Cauliflower___Black_rot_Alternaria": {
+    "common_name": "Cabbage / Cauliflower — Black Rot & Alternaria Leaf Spot",
+    "crop": "Cabbage & Cauliflower",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Bacteria (Xanthomonas campestris) or Fungus (Alternaria brassicicola)",
+    "symptoms": [
+      "V-shaped yellow-to-brown lesions advancing inward from leaf margins with blackened veins (Black Rot), OR",
+      "Dark brown to black circular spots with concentric target rings (Alternaria Leaf Spot)."
+    ],
+    "medications": [
+      "Kocide 3000 / Copper Oxychloride (45 g) + Dithane M-45 (45 g per 20L tank) — covers bacteria & Alternaria",
+      "Kasumin (Kasugamycin, 30–40 mL per 20L tank) — for bacterial Black Rot",
+      "Amistar Top (Syngenta, 20 mL) or Kavach (40 g per 20L tank) — for Alternaria spots"
+    ],
+    "treatment": [
+      "Remove infected lower leaves promptly and apply fixed copper + mancozeb every 7 days during wet weather.",
+      "Avoid working in brassica beds when leaves are wet."
+    ],
+    "prevention": [
+      "Use hot-water-treated seed (50 °C for 25 min for cabbage) and rotate out of brassicas for 3 years.",
+      "Control cruciferous weeds (wild mustard, shepherd's purse)."
+    ]
+  },
+  "Cabbage_Cauliflower___Downy_mildew": {
+    "common_name": "Cabbage / Cauliflower — Downy Mildew",
+    "crop": "Cabbage & Cauliflower",
+    "is_healthy": false,
+    "severity": "Moderate to High",
+    "visual_pattern": "powdery_mildew",
+    "pathogen_or_cause": "Oomycete (Hyaloperonospora parasitica)",
+    "symptoms": [
+      "Pale yellow irregular blotches on upper leaves with white-to-gray fluffy mold on the leaf underside.",
+      "Dark sunken streaks inside cauliflower curds or cabbage heads."
+    ],
+    "medications": [
+      "Ridomil Gold (Syngenta Pakistan, 50 g per 20L tank) or Revus (20 mL per 20L tank)",
+      "Dithane M-45 / Kavach (45–50 g per 20L tank) in cool damp weather",
+      "Copper Oxychloride (45 g per 20L tank) — organic option"
+    ],
+    "treatment": [
+      "Apply protective oomycete fungicide as soon as cool, foggy conditions persist.",
+      "Increase plant spacing and avoid evening irrigation."
+    ],
+    "prevention": [
+      "Grow downy-mildew-tolerant brassica hybrids and sanitize seedbed trays.",
+      "Rotate brassicas for at least 2–3 years."
+    ]
+  },
+  "Cabbage_Cauliflower___Yellows_Virus": {
+    "common_name": "Cabbage / Cauliflower — Fusarium Yellows / Turnip Mosaic",
+    "crop": "Cabbage & Cauliflower",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "chlorosis_viral",
+    "pathogen_or_cause": "Fungus (Fusarium oxysporum f. sp. conglutinans) or Turnip Mosaic Virus",
+    "symptoms": [
+      "One-sided yellowing of lower leaves, leaf warping, or mottled chlorotic rings.",
+      "Brown vascular discoloration inside the main stem."
+    ],
+    "medications": [
+      "No chemical cure — uproot yellow wilted plants and do not replant cabbage there next season",
+      "Confidor (Imidacloprid, 20 mL) or Neem Oil (80 mL per 20L tank) — stops aphid virus spread",
+      "Topsin-M (Thiophanate-methyl, 25 g per 20L tank) root drench for early nursery protection"
+    ],
+    "treatment": [
+      "Uproot and destroy symptomatic plants; control aphids immediately.",
+      "Do not replant brassicas in infested soil."
+    ],
+    "prevention": [
+      "Plant Yellows-resistant cabbage/cauliflower cultivars and rotate 4+ years."
+    ]
+  },
+  "Cabbage_Cauliflower___healthy": {
+    "common_name": "Cabbage / Cauliflower — Healthy",
+    "crop": "Cabbage & Cauliflower",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Crisp blue-green brassica leaves with waxy bloom and no V-shaped margin lesions."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "Continue scouting for flea beetles, cabbage worms, and margin yellowing."
+    ],
+    "prevention": [
+      "Use drip irrigation and 3-year brassica crop rotation."
+    ]
+  },
+  "Onion_Garlic___Purple_blotch": {
+    "common_name": "Onion & Garlic — Purple Blotch / Stemphylium Blight",
+    "crop": "Onion & Garlic",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Fungus (Alternaria porri / Stemphylium vesicarium)",
+    "symptoms": [
+      "Small water-soaked spots on tubular leaves that enlarge into sunken purple-brown oval lesions with yellow halos.",
+      "Tips die back and leaves collapse before bulb maturity."
+    ],
+    "medications": [
+      "Dithane M-45 (50 g) or Kavach (40 g per 20L tank) + few drops liquid soap/sticker so spray sticks",
+      "Amistar Top (Syngenta, 20 mL) or Nativo (Bayer, 15 g per 20L tank) — systemic spray",
+      "Karate / Radiant (Spinetoram) or Confidor — also control onion thrips that open wounds"
+    ],
+    "treatment": [
+      "Add a spreader-sticker adjuvant to fungicide sprays so droplets adhere to upright waxy onion leaves.",
+      "Spray every 7–10 days during warm, humid periods; control onion thrips (whose wounds invite blotch)."
+    ],
+    "prevention": [
+      "Rotate away from alliums (onion, garlic, leek) for 3–4 years.",
+      "Plant in raised beds with good drainage and orient rows parallel to prevailing winds."
+    ]
+  },
+  "Onion_Garlic___Rust": {
+    "common_name": "Onion & Garlic — Allium Rust",
+    "crop": "Onion & Garlic",
+    "is_healthy": false,
+    "severity": "Moderate to High",
+    "visual_pattern": "rust_pustules",
+    "pathogen_or_cause": "Fungus (Puccinia allii)",
+    "symptoms": [
+      "Bright orange-red powdery pustules arranged in streaks along garlic and onion leaves.",
+      "Severe infection causes premature yellowing and undersized bulbs."
+    ],
+    "medications": [
+      "Tilt (Propiconazole, Syngenta, 20 mL) or Folicur (Tebuconazole, Bayer, 20 mL per 20L tank)",
+      "Dithane M-45 (50 g per 20L tank) + sticker adjuvant",
+      "Thiovit Jet (Sulfur 80%, 40 g per 20L tank) — organic option"
+    ],
+    "treatment": [
+      "Apply a rust-targeted fungicide immediately when orange pustules appear.",
+      "Avoid excess nitrogen fertilizer."
+    ],
+    "prevention": [
+      "Plant certified clean seed garlic cloves and rotate alliums for 3 years.",
+      "Remove all infected leaf tops at harvest rather than composting."
+    ]
+  },
+  "Onion_Garlic___Downy_mildew": {
+    "common_name": "Onion & Garlic — Downy Mildew",
+    "crop": "Onion & Garlic",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "powdery_mildew",
+    "pathogen_or_cause": "Oomycete (Peronospora destructor)",
+    "symptoms": [
+      "Pale elongated patches covered with purplish-gray fuzzy growth in cool, dewy mornings.",
+      "Leaves turn pale yellow and bend downward at infected zones."
+    ],
+    "medications": [
+      "Ridomil Gold (Syngenta Pakistan, 50 g per 20L tank) or Acrobat MZ (BASF, 50 g per 20L tank)",
+      "Revus (Mandipropamid, 20 mL per 20L tank) + sticker",
+      "Kocide 3000 / Copper Oxychloride (45 g per 20L tank)"
+    ],
+    "treatment": [
+      "Spray oomycete fungicides early in the morning once foliage dries.",
+      "Destroy volunteer onions and cull piles nearby."
+    ],
+    "prevention": [
+      "Use hot-water-treated sets, wide row spacing, and morning drip irrigation."
+    ]
+  },
+  "Onion_Garlic___Yellow_dwarf": {
+    "common_name": "Onion & Garlic — Yellow Dwarf / Iris Yellow Spot",
+    "crop": "Onion & Garlic",
+    "is_healthy": false,
+    "severity": "Moderate to High",
+    "visual_pattern": "chlorosis_viral",
+    "pathogen_or_cause": "Virus (OYDV / IYSV vectored by aphids & thrips) or Nutrient Deficiency",
+    "symptoms": [
+      "Yellow streaking, tip dieback, and twisted/drooping tubular leaves."
+    ],
+    "medications": [
+      "Radiant (Spinetoram, Corteva, 15 mL) or Mospilan / Confidor (20 mL per 20L tank) — controls thrips & aphids",
+      "Neem Oil (80 mL per 20L tank) — organic thrips control",
+      "Zinc Sulfate + Boron foliar spray if yellowing is due to micronutrient deficiency"
+    ],
+    "treatment": [
+      "Control thrips and aphids immediately; remove stunted virus-infected bulbs."
+    ],
+    "prevention": [
+      "Plant virus-free certified garlic cloves and isolate new beds from old allium plantings."
+    ]
+  },
+  "Onion_Garlic___healthy": {
+    "common_name": "Onion & Garlic — Healthy",
+    "crop": "Onion & Garlic",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Firm, upright green tubular leaves with clean tips and no purple blotches or orange pustules."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "Continue scouting for thrips and morning dew persistence."
+    ],
+    "prevention": [
+      "Well-drained raised beds and 3-year crop rotation."
+    ]
+  },
+  "Eggplant___Cercospora_Phomopsis": {
+    "common_name": "Eggplant (Brinjal) — Phomopsis Blight & Cercospora Spot",
+    "crop": "Eggplant (Brinjal)",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Fungus (Phomopsis vexans / Cercospora melongenae)",
+    "symptoms": [
+      "Circular gray-to-brown leaf spots with dark borders and concentric zones.",
+      "Pale sunken soft-rot spots on eggplant fruit."
+    ],
+    "medications": [
+      "Dithane M-45 (Mancozeb, 50 g) or Kavach (Chlorothalonil, 40 g per 20L tank)",
+      "Topsin-M (Thiophanate-methyl, 25 g) or Amistar Top (Syngenta, 20 mL per 20L tank)",
+      "Copper Oxychloride (50 g per 20L tank) — organic protectant"
+    ],
+    "treatment": [
+      "Remove blighted lower leaves and affected fruits immediately.",
+      "Apply mancozeb or azoxystrobin thoroughly during humid weather."
+    ],
+    "prevention": [
+      "Use hot-water-treated seed, mulch around plants, and rotate out of solanaceous crops for 3 years."
+    ]
+  },
+  "Eggplant___Spider_mites_Chlorosis": {
+    "common_name": "Eggplant (Brinjal) — Little Leaf / Mite & Nutrient Chlorosis",
+    "crop": "Eggplant (Brinjal)",
+    "is_healthy": false,
+    "severity": "Moderate to High",
+    "visual_pattern": "chlorosis_viral",
+    "pathogen_or_cause": "Red Spider Mite, Leafhopper-vectored Little Leaf Phytoplasma, or Iron/Magnesium Chlorosis",
+    "symptoms": [
+      "Yellow stippling, bronzing, or bushy clusters of tiny pale yellow leaves."
+    ],
+    "medications": [
+      "Oberon (Spiromesifen, Bayer Pakistan, 20 mL) or Vertimec (Abamectin, Syngenta, 20 mL per 20L tank)",
+      "Neem Oil (80 mL per 20L tank) — spray thoroughly on leaf undersides",
+      "Confidor (20 mL per 20L tank) — controls leafhoppers spreading Little Leaf disease"
+    ],
+    "treatment": [
+      "Check leaf undersides for mites/webbing; spray miticide or neem oil thoroughly underneath leaves.",
+      "Rogue plants showing severe bushy 'little leaf' stunting."
+    ],
+    "prevention": [
+      "Avoid water stress, remove solanaceous weeds, and control leafhoppers early."
+    ]
+  },
+  "Eggplant___healthy": {
+    "common_name": "Eggplant (Brinjal) — Healthy",
+    "crop": "Eggplant (Brinjal)",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Broad, velvety green eggplant leaves free of concentric brown spots or yellow stippling."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "Inspect leaf undersides weekly for spider mites during hot weather."
+    ],
+    "prevention": [
+      "Drip irrigation, straw mulch, and 3-year solanaceous crop rotation."
+    ]
+  },
+  "Okra___Yellow_vein_mosaic": {
+    "common_name": "Okra (Ladyfinger) — Yellow Vein Mosaic Virus (YVMV)",
+    "crop": "Okra",
+    "is_healthy": false,
+    "severity": "Critical",
+    "visual_pattern": "chlorosis_viral",
+    "pathogen_or_cause": "Begomovirus (transmitted by Whitefly Bemisia tabaci)",
+    "symptoms": [
+      "Bright yellow network of veins ('vein clearing') that spreads until the entire leaf turns yellow.",
+      "Stunted plants and small, yellowish, tough okra pods."
+    ],
+    "medications": [
+      "No spray cures virus — pull & bury yellow-vein okra plants early to save healthy plants",
+      "Actara (Thiamethoxam, Syngenta, 10 g) or Confidor (Imidacloprid, Bayer, 20 mL per 20L tank) — kills whitefly",
+      "Ulala (Flonicamid, 15 g) or Mospilan (15 g per 20L tank) + Yellow Sticky Traps",
+      "Neem Oil (80 mL per 20L tank) — organic whitefly control"
+    ],
+    "treatment": [
+      "Remove and bury/bag YVMV-infected plants immediately to protect the rest of the crop.",
+      "Spray neem oil or labeled whitefly insecticide every 7–10 days during vegetative growth."
+    ],
+    "prevention": [
+      "Grow YVMV-resistant okra hybrids (e.g., Arka Anamika, Parbhani Kranti).",
+      "Install yellow sticky traps and eliminate nearby weed hosts."
+    ]
+  },
+  "Okra___Powdery_mildew": {
+    "common_name": "Okra (Ladyfinger) — Powdery Mildew",
+    "crop": "Okra",
+    "is_healthy": false,
+    "severity": "Moderate",
+    "visual_pattern": "powdery_mildew",
+    "pathogen_or_cause": "Fungus (Erysiphe cichoracearum)",
+    "symptoms": [
+      "White powdery patches starting on lower leaves and spreading upward.",
+      "Leaves turn yellow and drop prematurely."
+    ],
+    "medications": [
+      "Thiovit Jet / Kumulus DF (Sulfur 80%, Syngenta/BASF, 40–50 g per 20L tank)",
+      "Score / Amistar Top (Syngenta Pakistan, 20 mL per 20L tank)",
+      "Neem Oil or Potassium Bicarbonate (60–80 mL per 20L tank) — organic spray"
+    ],
+    "treatment": [
+      "Apply wettable sulfur or potassium bicarbonate at 7–10 day intervals.",
+      "Remove heavily coated bottom leaves."
+    ],
+    "prevention": [
+      "Avoid overly dense planting and keep good airflow between rows."
+    ]
+  },
+  "Okra___Cercospora_leaf_spot": {
+    "common_name": "Okra (Ladyfinger) — Cercospora Leaf Spot",
+    "crop": "Okra",
+    "is_healthy": false,
+    "severity": "Moderate to High",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Fungus (Cercospora abelmoschi / Pseudocercospora)",
+    "symptoms": [
+      "Sooty-brown to dark black angular spots on leaves, often with velvety dark spore mats underneath.",
+      "Severe defoliation from the bottom up during rainy seasons."
+    ],
+    "medications": [
+      "Dithane M-45 (Mancozeb, 50 g) or Kavach (Chlorothalonil, 40 g per 20L tank)",
+      "Copper Oxychloride (50 g per 20L tank) — organic protectant",
+      "Amistar Top (Syngenta Pakistan, 20 mL per 20L tank)"
+    ],
+    "treatment": [
+      "Prune diseased lower leaves and spray mancozeb or copper oxychloride on leaf undersides."
+    ],
+    "prevention": [
+      "Use clean seed, drip irrigation, and remove okra stalks immediately after final harvest."
+    ]
+  },
+  "Okra___healthy": {
+    "common_name": "Okra (Ladyfinger) — Healthy",
+    "crop": "Okra",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Deep green lobed okra leaves with uniform green veins and no white mildew or dark spots."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "Monitor routinely for whiteflies and aphids."
+    ],
+    "prevention": [
+      "Use resistant hybrids and yellow sticky traps early in the season."
+    ]
+  },
+  "Spinach_Beetroot___Cercospora_Downy": {
+    "common_name": "Spinach & Beetroot — Cercospora Leaf Spot & Downy Mildew",
+    "crop": "Spinach & Beetroot",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Fungus (Cercospora beticola) or Oomycete (Peronospora farinosa)",
+    "symptoms": [
+      "Circular tan-to-gray spots with reddish-purple borders ('frogeye' on beet/spinach), OR",
+      "Dull yellow patches with purplish-gray mold underneath."
+    ],
+    "medications": [
+      "Copper Oxychloride / Kocide 3000 (40 g per 20L tank) — wash leaves well & wait 5–7 days before harvest",
+      "Amistar (Azoxystrobin, Syngenta Pakistan, 20 mL per 20L tank) — follow harvest safety days",
+      "Neem Oil (60 mL per 20L tank) — mild organic protectant for kitchen gardens"
+    ],
+    "treatment": [
+      "Harvest clean outer leaves first and remove spotted leaves.",
+      "Apply copper or biological fungicide (observing strict pre-harvest days for leafy greens)."
+    ],
+    "prevention": [
+      "Sow downy-mildew-resistant spinach varieties, water in the morning, and rotate for 2–3 years."
+    ]
+  },
+  "Spinach_Beetroot___White_rust": {
+    "common_name": "Spinach & Beetroot — White Rust / Powdery Mildew",
+    "crop": "Spinach & Beetroot",
+    "is_healthy": false,
+    "severity": "Moderate",
+    "visual_pattern": "powdery_mildew",
+    "pathogen_or_cause": "Oomycete (Albugo occidentalis) or Powdery Mildew",
+    "symptoms": [
+      "Chalky white raised blisters or powdery patches on leaf surfaces and undersides."
+    ],
+    "medications": [
+      "Kocide 3000 / Copper Oxychloride (40 g per 20L tank) — safe leafy-green spray",
+      "Ridomil Gold (Syngenta Pakistan, 40–50 g per 20L tank) — follow label waiting period before picking"
+    ],
+    "treatment": [
+      "Remove infected leaves and spray copper or potassium bicarbonate; avoid overhead watering."
+    ],
+    "prevention": [
+      "Plant resistant cultivars and avoid dense seedings in cool, humid weather."
+    ]
+  },
+  "Spinach_Beetroot___healthy": {
+    "common_name": "Spinach & Beetroot — Healthy",
+    "crop": "Spinach & Beetroot",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Lush, smooth dark-green leaves with no frogeye spots or white blisters."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "Continue morning watering and good bed drainage."
+    ],
+    "prevention": [
+      "Rotate leafy greens out of chenopod beds for 2–3 years."
+    ]
+  },
+  "Carrot___Alternaria_leaf_blight": {
+    "common_name": "Carrot — Alternaria & Cercospora Leaf Blight",
+    "crop": "Carrot",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Fungus (Alternaria dauci / Cercospora carotae)",
+    "symptoms": [
+      "Dark brown to black irregular lesions with yellow margins on feathery carrot leaflets.",
+      "Foliage turns brown, collapses ('burned' look), making mechanical root harvest difficult."
+    ],
+    "medications": [
+      "Kavach (Chlorothalonil, 40 g) or Dithane M-45 (Mancozeb, 50 g per 20L tank)",
+      "Amistar Top (Syngenta Pakistan, 20 mL per 20L tank)",
+      "Copper Oxychloride (50 g per 20L tank) — organic protectant"
+    ],
+    "treatment": [
+      "Apply protective fungicide promptly when older foliage shows dark necrotic tips.",
+      "Ensure adequate nitrogen and potassium fertility (stressed tops blight faster)."
+    ],
+    "prevention": [
+      "Use hot-water-treated carrot seed and rotate away from carrots/celery/parsley for 3 years."
+    ]
+  },
+  "Carrot___Powdery_mildew": {
+    "common_name": "Carrot — Powdery Mildew",
+    "crop": "Carrot",
+    "is_healthy": false,
+    "severity": "Moderate",
+    "visual_pattern": "powdery_mildew",
+    "pathogen_or_cause": "Fungus (Erysiphe heraclei)",
+    "symptoms": [
+      "White powdery growth covering lacy carrot foliage during warm, dry weather."
+    ],
+    "medications": [
+      "Thiovit Jet / Kumulus DF (Sulfur 80%, 40 g per 20L tank)",
+      "Amistar Top (Syngenta Pakistan, 20 mL per 20L tank)"
+    ],
+    "treatment": [
+      "Spray wettable sulfur every 7–10 days at first sign of white dusting."
+    ],
+    "prevention": [
+      "Avoid overcrowding and water consistently to reduce drought stress."
+    ]
+  },
+  "Carrot___Aster_yellows": {
+    "common_name": "Carrot — Aster Yellows / Leaf Chlorosis",
+    "crop": "Carrot",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "chlorosis_viral",
+    "pathogen_or_cause": "Phytoplasma (transmitted by Aster Leafhopper) or Nutrient Chlorosis",
+    "symptoms": [
+      "Bright yellow or bronzed carrot tops with dense, spindly 'witches-broom' shoots and hairy roots."
+    ],
+    "medications": [
+      "No cure once infected — uproot yellow bushy carrots early",
+      "Confidor (Imidacloprid, 20 mL) or Karate (Lambda-cyhalothrin, 25 mL per 20L tank) — controls leafhoppers"
+    ],
+    "treatment": [
+      "Rogue infected carrots immediately and control leafhoppers on surrounding weeds."
+    ],
+    "prevention": [
+      "Cover young carrot beds with floating row covers to exclude leafhoppers."
+    ]
+  },
+  "Carrot___healthy": {
+    "common_name": "Carrot — Healthy",
+    "crop": "Carrot",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Crisp, bright green feathery carrot foliage with no blackened tips or yellowing."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "Maintain even soil moisture and thin seedlings for airflow."
+    ],
+    "prevention": [
+      "Use treated seed and 3-year umbellifer crop rotation."
+    ]
+  },
+  "Lettuce___Downy_mildew_Septoria": {
+    "common_name": "Lettuce — Downy Mildew & Septoria Leaf Spot",
+    "crop": "Lettuce",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Oomycete (Bremia lactucae) or Fungus (Septoria lactucae)",
+    "symptoms": [
+      "Light green-to-yellow angular blotches bounded by veins that turn brown, OR",
+      "Small brown-black spots with yellow halos on outer wrapper leaves."
+    ],
+    "medications": [
+      "Copper Oxychloride / Kocide (35–40 g per 20L tank) — observe 5–7 day waiting period before eating",
+      "Revus (Mandipropamid, Syngenta, 20 mL per 20L tank) — follow label harvest interval",
+      "Neem Oil (60 mL per 20L tank) — kitchen garden spray"
+    ],
+    "treatment": [
+      "Trim off affected outer wrapper leaves, switch to morning drip irrigation, and spray copper or biofungicide."
+    ],
+    "prevention": [
+      "Plant downy-mildew-resistant lettuce cultivars and space heads for strong airflow."
+    ]
+  },
+  "Lettuce___Powdery_mildew": {
+    "common_name": "Lettuce — Powdery Mildew / Downy Sporulation",
+    "crop": "Lettuce",
+    "is_healthy": false,
+    "severity": "Moderate",
+    "visual_pattern": "powdery_mildew",
+    "pathogen_or_cause": "Fungus (Golovinomyces cichoracearum) or Bremia sporulation",
+    "symptoms": [
+      "White powdery or fuzzy patches across upper and lower lettuce leaf blades."
+    ],
+    "medications": [
+      "Potassium Bicarbonate / Thiovit Jet (Sulfur 80%, 35 g per 20L tank)",
+      "Neem Oil (60 mL per 20L tank) — organic option"
+    ],
+    "treatment": [
+      "Apply potassium bicarbonate or biofungicide thoroughly; harvest promptly."
+    ],
+    "prevention": [
+      "Plant resistant varieties and avoid late-day overhead watering."
+    ]
+  },
+  "Lettuce___healthy": {
+    "common_name": "Lettuce — Healthy",
+    "crop": "Lettuce",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Crisp, clean lettuce leaves without brown angular blotches or white mold."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "Maintain even watering to prevent physiological tipburn."
+    ],
+    "prevention": [
+      "Morning drip irrigation and wide spacing."
+    ]
+  },
+  "Chili_Pepper___Cercospora_Bacterial_spot": {
+    "common_name": "Chili Pepper — Cercospora Leaf Spot & Bacterial Spot",
+    "crop": "Chili Pepper",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Fungus (Cercospora capsici) or Bacteria (Xanthomonas spp.)",
+    "symptoms": [
+      "Circular 'frogeye' spots with light gray centers and dark brown borders, OR",
+      "Water-soaked dark greasy spots causing rapid leaf drop."
+    ],
+    "medications": [
+      "Kocide 3000 / Copper Oxychloride (45 g) + Dithane M-45 (45 g per 20L tank) — every 7 days",
+      "Kasumin (Kasugamycin, 30–40 mL per 20L tank) — bacterial spot spray",
+      "Amistar Top (Syngenta Pakistan, 20 mL per 20L tank) — for Cercospora frogeye spots"
+    ],
+    "treatment": [
+      "Remove badly spotted lower leaves and spray copper + mancozeb on both leaf surfaces."
+    ],
+    "prevention": [
+      "Use disease-free transplants, mulch beds, and rotate away from peppers/tomatoes for 3 years."
+    ]
+  },
+  "Chili_Pepper___Leaf_curl_virus": {
+    "common_name": "Chili Pepper — Chili Leaf Curl Virus (ChiLCV)",
+    "crop": "Chili Pepper",
+    "is_healthy": false,
+    "severity": "Critical",
+    "visual_pattern": "chlorosis_viral",
+    "pathogen_or_cause": "Begomovirus (transmitted by Whiteflies & Thrips / Mites)",
+    "symptoms": [
+      "Severe upward or downward leaf curling, puckering, yellowing veins, and stunted bushy shoots."
+    ],
+    "medications": [
+      "No cure for virus — uproot badly curled plants early so whiteflies/thrips do not spread it",
+      "Oberon (Spiromesifen, Bayer, 20 mL) or Vertimec (Abamectin, Syngenta, 20 mL) — kills curling mites",
+      "Confidor (20 mL) or Actara (10 g) or Radiant (15 mL per 20L tank) — kills whitefly & thrips vectors",
+      "Neem Oil (80 mL per 20L tank) + Yellow Sticky Traps — organic control"
+    ],
+    "treatment": [
+      "Inspect curled leaves for thrips, whiteflies, and tiny broad mites; apply targeted vector/mite spray immediately.",
+      "Remove confirmed virus-stunted plants early."
+    ],
+    "prevention": [
+      "Plant leaf-curl-resistant chili hybrids and protect seedlings under 50-mesh insect netting."
+    ]
+  },
+  "Chili_Pepper___Powdery_mildew": {
+    "common_name": "Chili Pepper — Powdery Mildew",
+    "crop": "Chili Pepper",
+    "is_healthy": false,
+    "severity": "Moderate",
+    "visual_pattern": "powdery_mildew",
+    "pathogen_or_cause": "Fungus (Leveillula taurica)",
+    "symptoms": [
+      "White powdery growth on leaf undersides with corresponding yellow patches on top, causing leaf drop."
+    ],
+    "medications": [
+      "Thiovit Jet / Kumulus DF (Sulfur 80%, 40 g per 20L tank) — spray leaf undersides",
+      "Score / Amistar Top (Syngenta Pakistan, 20 mL per 20L tank)"
+    ],
+    "treatment": [
+      "Spray undersides of leaves thoroughly with sulfur or systemic fungicide every 7–10 days."
+    ],
+    "prevention": [
+      "Avoid overcrowding and maintain good greenhouse/field ventilation."
+    ]
+  },
+  "Chili_Pepper___healthy": {
+    "common_name": "Chili Pepper — Healthy",
+    "crop": "Chili Pepper",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Glossy green chili leaves without curling, frogeye spots, or underside powdery mold."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "Continue weekly scouting for thrips, mites, and whiteflies."
+    ],
+    "prevention": [
+      "Clean transplants, yellow/blue sticky traps, and crop rotation."
+    ]
+  },
+  "Radish_Turnip___Alternaria_Black_rot": {
+    "common_name": "Radish & Turnip — Alternaria Leaf Spot & Black Rot",
+    "crop": "Radish & Turnip",
+    "is_healthy": false,
+    "severity": "Moderate to High",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Fungus (Alternaria brassicae) or Bacteria (Xanthomonas campestris)",
+    "symptoms": [
+      "Dark brown circular spots with yellow halos or V-shaped yellow margin lesions."
+    ],
+    "medications": [
+      "Kocide 3000 / Copper Oxychloride (45 g) + Dithane M-45 (45 g per 20L tank)",
+      "Amistar Top (Syngenta Pakistan, 20 mL per 20L tank)"
+    ],
+    "treatment": [
+      "Remove infected leaves, stop overhead watering, and spray copper or mancozeb."
+    ],
+    "prevention": [
+      "Use clean seed and rotate away from brassicas for 3 years."
+    ]
+  },
+  "Radish_Turnip___White_rust": {
+    "common_name": "Radish & Turnip — White Rust",
+    "crop": "Radish & Turnip",
+    "is_healthy": false,
+    "severity": "Moderate",
+    "visual_pattern": "powdery_mildew",
+    "pathogen_or_cause": "Oomycete (Albugo candida)",
+    "symptoms": [
+      "Chalky white raised pustules on leaf undersides with yellow patches above."
+    ],
+    "medications": [
+      "Ridomil Gold (Syngenta Pakistan, 45–50 g per 20L tank)",
+      "Copper Oxychloride (45 g per 20L tank) — organic option"
+    ],
+    "treatment": [
+      "Remove rusted tops and apply copper or oomycete fungicide."
+    ],
+    "prevention": [
+      "Control wild radish/mustard weeds and rotate crops."
+    ]
+  },
+  "Radish_Turnip___healthy": {
+    "common_name": "Radish & Turnip — Healthy",
+    "crop": "Radish & Turnip",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Crisp green leaves free of dark concentric spots or white pustules."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "Maintain even moisture for tender root development."
+    ],
+    "prevention": [
+      "3-year brassica rotation and weed control."
+    ]
+  },
+  "Gourds_Pumpkin___Downy_mildew": {
+    "common_name": "Pumpkin / Bitter & Bottle Gourd — Downy Mildew",
+    "crop": "Gourds & Pumpkin",
+    "is_healthy": false,
+    "severity": "Critical",
+    "visual_pattern": "necrotic_blight",
+    "pathogen_or_cause": "Oomycete (Pseudoperonospora cubensis)",
+    "symptoms": [
+      "Angular yellow-to-brown vein-bounded spots with gray-purple mold underneath."
+    ],
+    "medications": [
+      "Ridomil Gold (Syngenta Pakistan, 50 g) or Curzate M8 / Acrobat MZ (50 g per 20L tank)",
+      "Revus (Mandipropamid, Syngenta, 20 mL per 20L tank)",
+      "Copper Oxychloride (45 g per 20L tank) — organic suppressive spray"
+    ],
+    "treatment": [
+      "Apply oomycete fungicide immediately and remove severely blighted lower leaves."
+    ],
+    "prevention": [
+      "Trellis gourds for airflow, water at soil level in the morning, and plant resistant varieties."
+    ]
+  },
+  "Gourds_Pumpkin___Powdery_mildew": {
+    "common_name": "Pumpkin / Bitter & Bottle Gourd — Powdery Mildew",
+    "crop": "Gourds & Pumpkin",
+    "is_healthy": false,
+    "severity": "Moderate to High",
+    "visual_pattern": "powdery_mildew",
+    "pathogen_or_cause": "Fungus (Podosphaera xanthii)",
+    "symptoms": [
+      "White powdery spots coating upper and lower leaf surfaces, leading to early leaf death."
+    ],
+    "medications": [
+      "Thiovit Jet / Kumulus DF (Sulfur 80%, 40 g per 20L tank — spray in morning)",
+      "Neem Oil (80 mL per 20L tank) — organic spray",
+      "Score / Amistar Top (Syngenta Pakistan, 20 mL per 20L tank)"
+    ],
+    "treatment": [
+      "Coat both leaf surfaces every 7 days and prune heavily mildewed basal leaves."
+    ],
+    "prevention": [
+      "Plant PMR hybrids in full sun with wide spacing."
+    ]
+  },
+  "Gourds_Pumpkin___Mosaic_virus": {
+    "common_name": "Pumpkin / Bitter & Bottle Gourd — Mosaic Virus",
+    "crop": "Gourds & Pumpkin",
+    "is_healthy": false,
+    "severity": "High",
+    "visual_pattern": "chlorosis_viral",
+    "pathogen_or_cause": "Cucurbit Mosaic Viruses (WMV / ZYMV / CMV, aphid-borne)",
+    "symptoms": [
+      "Yellow-green mosaic mottling, leaf distortion ('shoestring'), and bumpy mottled fruit."
+    ],
+    "medications": [
+      "No chemical cure — uproot early infected vines and sanitize cutters with bleach",
+      "Confidor (Imidacloprid, 20 mL) or Mospilan (15 g) or Neem Oil (80 mL per 20L tank) — stops aphids"
+    ],
+    "treatment": [
+      "Control aphids immediately and sanitize pruning tools."
+    ],
+    "prevention": [
+      "Use reflective silver mulch, row covers on seedlings, and resistant varieties."
+    ]
+  },
+  "Gourds_Pumpkin___healthy": {
+    "common_name": "Pumpkin / Bitter & Bottle Gourd — Healthy",
+    "crop": "Gourds & Pumpkin",
+    "is_healthy": true,
+    "severity": "None",
+    "visual_pattern": "healthy_foliage",
+    "pathogen_or_cause": "No pathogen detected",
+    "symptoms": [
+      "Broad green cucurbit leaves without angular spots, white powder, or mosaic mottling."
+    ],
+    "medications": [
+      "No medicine needed (کوئی دوائی ضروری نہیں)"
+    ],
+    "treatment": [
+      "Continue weekly scouting of leaf undersides."
+    ],
+    "prevention": [
+      "Trellis vines and irrigate at the root zone."
+    ]
+  }
+}

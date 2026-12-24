@@ -1,0 +1,5 @@
+# Placeholder directory for trained model artifacts:
+# - best_model.pt
+# - class_names.json
+# - confusion_matrix.png
+# - classification_report.txt
