@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crop &amp; Leaf Disease Identifier</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <button id="brand-home-btn" type="button" class="brand brand-btn" title="Return to Diagnose view">
+          <div class="brand-icon" aria-hidden="true">🌿</div>
+          <div>
+            <h1>Crop &amp; Leaf Disease Identifier</h1>
+            <p class="subtitle">
+              Automatic Leaf Crop &amp; Background Removal &bull; Disease Area Finder &bull; Pakistan Medicines (20L ٹینکی Dose)
+            </p>
+          </div>
+        </button>
+
+        <div class="status-group">
+          <button
+            id="api-status-pill"
+            type="button"
+            class="status-pill status-checking"
+            title="Click to re-check backend API health"
+          >
+            <span class="status-dot"></span>
+            <span id="api-status-text">Checking API...</span>
+          </button>
+          <button
+            id="toggle-api-config"
+            type="button"
+            class="btn btn-ghost btn-sm"
+            aria-expanded="false"
+            title="Configure backend API URL"
+          >
+            API Settings
+          </button>
+        </div>
+      </div>
+
+      <div id="api-config-bar" class="api-config-bar hidden">
+        <div class="container api-config-inner">
+          <label for="api-base-input">Backend API Base URL:</label>
+          <input
+            id="api-base-input"
+            type="url"
+            placeholder="http://127.0.0.1:8000"
+            spellcheck="false"
+          />
+          <button id="save-api-base" type="button" class="btn btn-primary btn-sm">
+            Reconnect
+          </button>
+          <button id="reset-api-base" type="button" class="btn btn-ghost btn-sm">
+            Use Default
+          </button>
+          <button id="close-api-config" type="button" class="btn btn-ghost btn-sm">
+            Close
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <nav class="main-tabs" aria-label="Primary sections">
+        <button
+          id="tab-diagnose"
+          type="button"
+          class="tab-btn active"
+          data-view="diagnose-view"
+          aria-selected="true"
+        >
+          Diagnose Leaf
+        </button>
+        <button
+          id="tab-catalog"
+          type="button"
+          class="tab-btn"
+          data-view="catalog-view"
+          aria-selected="false"
+        >
+          Disease Encyclopedia
+        </button>
+      </nav>
+
+      <!-- Missing model notice (shown when backend reports model_loaded: false) -->
+      <section id="model-missing-banner" class="alert alert-warning hidden" role="alert">
+        <div class="alert-content">
+          <div class="alert-header-row">
+            <h3>Trained Model Weights Not Found</h3>
+            <button id="dismiss-model-banner" type="button" class="btn btn-ghost btn-xs">
+              Dismiss
+            </button>
+          </div>
+          <p id="model-missing-detail">
+            Place <code>best_model.pt</code> and <code>class_names.json</code> inside
+            <code>models/</code> to run live predictions.
+          </p>
+          <pre id="train-cmd-snippet" class="code-snippet">python notebooks/train_model.py --data-dir data/plantvillage_split --output-dir models</pre>
+          <div class="inline-actions">
+            <button id="copy-train-cmd" type="button" class="btn btn-secondary btn-sm">
+              Copy Training Command
+            </button>
+            <button id="banner-open-catalog" type="button" class="btn btn-ghost btn-sm">
+              Browse Disease Encyclopedia
+            </button>
+            <button id="banner-retry-health" type="button" class="btn btn-ghost btn-sm">
+              Re-check Model Status
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Diagnose View -->
+      <section id="diagnose-view" class="view-section">
+        <div class="workspace-grid">
+          <!-- Left: Input & Settings Panel -->
+          <aside class="card input-panel">
+            <div class="card-header">
+              <h2>1. Leaf Photo Input</h2>
+              <div class="segmented-control" role="tablist" aria-label="Input source">
+                <button
+                  id="mode-upload-btn"
+                  type="button"
+                  class="seg-btn active"
+                  aria-selected="true"
+                >
+                  Upload
+                </button>
+                <button
+                  id="mode-camera-btn"
+                  type="button"
+                  class="seg-btn"
+                  aria-selected="false"
+                >
+                  Camera
+                </button>
+              </div>
+            </div>
+
+            <!-- File Upload Zone -->
+            <div id="upload-pane">
+              <input
+                id="file-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+              />
+              <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Upload leaf image">
+                <div class="drop-zone-icon">📷</div>
+                <p class="drop-zone-title">Drop a leaf photo here or click to browse</p>
+                <p class="drop-zone-hint">Supports JPG, PNG, WEBP (single close-up leaf works best)</p>
+                <button id="browse-file-btn" type="button" class="btn btn-secondary btn-sm drop-browse-btn">
+                  Choose Image File
+                </button>
+              </div>
+
+              <div id="selected-thumb-card" class="selected-thumb-card hidden">
+                <img id="selected-thumb-img" alt="Selected leaf thumbnail" />
+                <div class="selected-thumb-meta">
+                  <strong id="selected-file-name">leaf.jpg</strong>
+                  <span id="selected-file-size" class="muted-note">0 KB</span>
+                </div>
+                <button id="remove-file-btn" type="button" class="btn btn-ghost btn-xs">
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <!-- Webcam Capture Zone -->
+            <div id="camera-pane" class="hidden">
+              <div class="camera-box">
+                <video id="camera-video" autoplay playsinline muted></video>
+                <canvas id="camera-canvas" class="hidden"></canvas>
+              </div>
+              <div class="camera-actions">
+                <button id="capture-btn" type="button" class="btn btn-secondary">
+                  Capture Frame
+                </button>
+                <button id="retake-btn" type="button" class="btn btn-ghost hidden">
+                  Retake
+                </button>
+                <button id="switch-camera-btn" type="button" class="btn btn-ghost">
+                  Flip Camera
+                </button>
+                <button id="retry-camera-btn" type="button" class="btn btn-ghost hidden">
+                  Retry Camera
+                </button>
+              </div>
+              <p id="camera-error" class="error-text hidden"></p>
+            </div>
+
+            <div class="settings-block">
+              <div class="settings-header-row">
+                <h3>2. Vegetable &amp; Inference Settings</h3>
+                <button id="reset-settings-btn" type="button" class="btn btn-ghost btn-xs">
+                  Reset Defaults
+                </button>
+              </div>
+
+              <div class="select-field">
+                <label for="vegetable-select">Vegetable / Leaf Type</label>
+                <select id="vegetable-select">
+                  <option value="auto">Auto-Detect (All Leaves)</option>
+                  <option value="Tomato">Tomato</option>
+                  <option value="Potato">Potato</option>
+                  <option value="Bell Pepper">Bell Pepper</option>
+                  <option value="Chili Pepper">Chili / Hot Pepper</option>
+                  <option value="Cucumber">Cucumber</option>
+                  <option value="Cabbage & Cauliflower">Cabbage / Cauliflower / Broccoli</option>
+                  <option value="Eggplant (Brinjal)">Eggplant (Brinjal)</option>
+                  <option value="Okra">Okra (Ladyfinger)</option>
+                  <option value="Onion & Garlic">Onion &amp; Garlic</option>
+                  <option value="Spinach & Beetroot">Spinach &amp; Beetroot</option>
+                  <option value="Carrot">Carrot</option>
+                  <option value="Beans & Peas">Beans &amp; Peas</option>
+                  <option value="Lettuce">Lettuce</option>
+                  <option value="Radish & Turnip">Radish &amp; Turnip</option>
+                  <option value="Squash">Squash</option>
+                  <option value="Gourds & Pumpkin">Pumpkin / Bitter &amp; Bottle Gourd</option>
+                  <option value="Corn (Maize)">Corn (Sweet Maize)</option>
+                </select>
+                <p class="field-hint">
+                  Keep <strong>Auto-Detect</strong> or pick a specific vegetable for tailored disease &amp; medicine matching.
+                </p>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-label">
+                  <label for="threshold-slider">Confidence Guardrail</label>
+                  <span id="threshold-value" class="mono-badge">70%</span>
+                </div>
+                <input
+                  id="threshold-slider"
+                  type="range"
+                  min="50"
+                  max="95"
+                  step="5"
+                  value="70"
+                />
+                <p class="field-hint">
+                  Predictions below this threshold trigger an uncertainty warning.
+                </p>
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-label">
+                  <label for="alpha-slider">Grad-CAM Heatmap Opacity</label>
+                  <span id="alpha-value" class="mono-badge">45%</span>
+                </div>
+                <input
+                  id="alpha-slider"
+                  type="range"
+                  min="15"
+                  max="80"
+                  step="5"
+                  value="45"
+                />
+              </div>
+            </div>
+
+            <p id="input-validation-hint" class="error-text hidden"></p>
+
+            <div class="action-buttons">
+              <button id="analyze-btn" type="button" class="btn btn-primary btn-lg">
+                Analyze Leaf
+              </button>
+              <button id="reset-btn" type="button" class="btn btn-ghost">
+                Clear
+              </button>
+            </div>
+
+            <div class="tips-box">
+              <h4>Best Photo Practices</h4>
+              <ul>
+                <li>Fill the frame with a single crop leaf (Tomato, Potato, Corn, Apple, Grape, Pepper, etc.).</li>
+                <li>Use bright, even daylight and keep lesions in sharp focus.</li>
+              </ul>
+            </div>
+          </aside>
+
+          <!-- Right: Results & Explainability Panel -->
+          <section class="results-panel">
+            <div id="empty-results-state" class="card empty-state">
+              <div class="empty-illustration">🔬</div>
+              <h2>Ready for Leaf Analysis</h2>
+              <p>
+                Upload a leaf image or take a photo, then click <strong>Analyze Leaf</strong> to view
+                the disease prediction, Grad-CAM lesion heatmap, and treatment recommendations.
+              </p>
+              <div class="empty-actions">
+                <button id="empty-upload-btn" type="button" class="btn btn-primary">
+                  Upload Leaf Photo
+                </button>
+                <button id="empty-camera-btn" type="button" class="btn btn-secondary">
+                  Use Camera
+                </button>
+                <button id="empty-catalog-btn" type="button" class="btn btn-ghost">
+                  Explore Diseases
+                </button>
+              </div>
+            </div>
+
+            <div id="loading-state" class="card loading-state hidden" aria-live="polite">
+              <div class="spinner"></div>
+              <p>Running MobileNetV3-Small inference &amp; computing Grad-CAM heatmap...</p>
+              <button id="cancel-analyze-btn" type="button" class="btn btn-ghost btn-sm">
+                Cancel Request
+              </button>
+            </div>
+
+            <div id="error-state" class="alert alert-danger hidden" role="alert">
+              <div class="alert-content">
+                <h3>Analysis Error</h3>
+                <p id="error-message"></p>
+                <div class="inline-actions">
+                  <button id="retry-analyze-btn" type="button" class="btn btn-primary btn-sm">
+                    Try Again
+                  </button>
+                  <button id="error-open-settings-btn" type="button" class="btn btn-ghost btn-sm">
+                    API Settings
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="results-content" class="hidden">
+              <!-- 3-Step Visual Leaf Pipeline -->
+              <div class="comparison-grid comparison-grid-3">
+                <article class="card image-card">
+                  <div class="card-header">
+                    <h3>1. Your Photo</h3>
+                    <button id="zoom-original-btn" type="button" class="btn btn-ghost btn-xs">
+                      Expand
+                    </button>
+                  </div>
+                  <div class="image-frame">
+                    <img id="original-preview" alt="Original uploaded leaf photo" />
+                  </div>
+                </article>
+
+                <article class="card image-card">
+                  <div class="card-header">
+                    <h3>2. Leaf Only (No Background)</h3>
+                    <button id="zoom-isolated-btn" type="button" class="btn btn-ghost btn-xs">
+                      Expand
+                    </button>
+                  </div>
+                  <div class="image-frame">
+                    <img id="isolated-preview" alt="Auto-cropped leaf with background removed" />
+                  </div>
+                </article>
+
+                <article class="card image-card">
+                  <div class="card-header">
+                    <h3>3. Diseased Spots Found</h3>
+                    <div class="inline-actions-tight">
+                      <span id="lesion-area-chip" class="legend-chip">Red Box = Diseased Spot</span>
+                      <button id="zoom-gradcam-btn" type="button" class="btn btn-ghost btn-xs">
+                        Expand
+                      </button>
+                      <button id="download-gradcam-btn" type="button" class="btn btn-secondary btn-xs">
+                        Download
+                      </button>
+                    </div>
+                  </div>
+                  <div class="image-frame">
+                    <img id="gradcam-preview" alt="Grad-CAM disease region heatmap overlay" />
+                  </div>
+                </article>
+              </div>
+
+              <!-- Farmer-Friendly Summary Card -->
+              <article class="card diagnosis-card">
+                <div id="diagnosis-banner" class="diagnosis-banner">
+                  <div>
+                    <span id="diagnosis-badge" class="status-badge">Result</span>
+                    <h2 id="diagnosis-title">—</h2>
+                    <p id="lesion-summary-text" class="muted-note"></p>
+                  </div>
+                  <div class="confidence-readout">
+                    <span class="confidence-label">Leaf Match Score</span>
+                    <strong id="confidence-pct">0.0%</strong>
+                  </div>
+                </div>
+
+                <div id="farmer-action-strip" class="farmer-action-strip">
+                  <div class="farmer-stat">
+                    <span class="meta-label">Urgency / Action</span>
+                    <strong id="farmer-urgency">—</strong>
+                  </div>
+                  <div class="farmer-stat">
+                    <span class="meta-label">Damaged Leaf Area</span>
+                    <strong id="farmer-damaged-area">0%</strong>
+                  </div>
+                  <div class="farmer-stat">
+                    <span class="meta-label">Spray Tank Basis</span>
+                    <strong>20 Liter ٹینکی (Knapsack)</strong>
+                  </div>
+                </div>
+
+                <div class="progress-track" aria-label="Prediction confidence">
+                  <div id="confidence-bar" class="progress-fill" style="width: 0%"></div>
+                </div>
+
+                <div id="low-confidence-box" class="alert alert-warning hidden">
+                  <div class="alert-content">
+                    <strong>Broad-Symptom Farmer Guide (Any-Leaf Mode)</strong>
+                    <p id="low-confidence-text"></p>
+                    <div class="inline-actions">
+                      <button id="retake-photo-btn" type="button" class="btn btn-secondary btn-sm">
+                        Upload Clearer Close-Up Photo
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <details id="topk-details" class="accordion">
+                  <summary>Technical Details (Top-3 AI Match Scores)</summary>
+                  <ul id="topk-list" class="topk-list"></ul>
+                </details>
+              </article>
+
+              <!-- Expandable Treatment & Care Card -->
+              <details id="treatment-card" class="card treatment-card" open>
+                <summary class="treatment-summary">
+                  <span>Medicine, Treatment &amp; Prevention Guide (Pakistan)</span>
+                  <span id="treatment-subtitle" class="muted-note"></span>
+                </summary>
+
+                <div class="treatment-body">
+                  <div class="treatment-toolbar">
+                    <button id="copy-remedy-btn" type="button" class="btn btn-secondary btn-sm">
+                      Copy Farmer Guide
+                    </button>
+                    <button id="print-remedy-btn" type="button" class="btn btn-ghost btn-sm">
+                      Print Guide
+                    </button>
+                  </div>
+
+                  <div class="meta-pills">
+                    <div class="meta-item">
+                      <span class="meta-label">Crop / Vegetable</span>
+                      <strong id="remedy-crop">—</strong>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-label">Risk Level</span>
+                      <strong id="remedy-severity">—</strong>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-label">Disease Cause</span>
+                      <strong id="remedy-pathogen">—</strong>
+                    </div>
+                  </div>
+
+                  <div class="medication-callout">
+                    <h4>💊 Medicines Available in Pakistan (Dose per 20L Tank / ٹینکی)</h4>
+                    <div id="remedy-medication-gallery" class="medication-gallery"></div>
+                    <ul id="remedy-medications" class="hidden"></ul>
+                  </div>
+
+                  <div class="remedy-columns">
+                    <div class="remedy-block">
+                      <h4>Signs on the Leaf</h4>
+                      <ul id="remedy-symptoms"></ul>
+
+                      <h4>How to Protect Next Crop (Prevention)</h4>
+                      <ul id="remedy-prevention"></ul>
+                    </div>
+
+                    <div class="remedy-block">
+                      <h4>How to Spray &amp; Treat</h4>
+                      <ul id="remedy-treatment"></ul>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Disease Encyclopedia View -->
+      <section id="catalog-view" class="view-section hidden">
+        <div class="card catalog-toolbar">
+          <div class="catalog-search-wrap">
+            <input
+              id="catalog-search"
+              type="search"
+              placeholder="Search by disease, symptom, or pathogen (e.g., blight, rust, Septoria)..."
+            />
+          </div>
+          <div id="crop-filters" class="crop-filters">
+            <button type="button" class="filter-chip active" data-crop="all">All Crops</button>
+            <button type="button" class="filter-chip" data-crop="Tomato">Tomato</button>
+            <button type="button" class="filter-chip" data-crop="Potato">Potato</button>
+            <button type="button" class="filter-chip" data-crop="Bell Pepper">Bell Pepper</button>
+            <button type="button" class="filter-chip" data-crop="Chili Pepper">Chili</button>
+            <button type="button" class="filter-chip" data-crop="Cucumber">Cucumber</button>
+            <button type="button" class="filter-chip" data-crop="Cabbage & Cauliflower">Cabbage / Cauliflower</button>
+            <button type="button" class="filter-chip" data-crop="Eggplant">Eggplant</button>
+            <button type="button" class="filter-chip" data-crop="Okra">Okra</button>
+            <button type="button" class="filter-chip" data-crop="Onion">Onion &amp; Garlic</button>
+            <button type="button" class="filter-chip" data-crop="Spinach">Spinach &amp; Beet</button>
+            <button type="button" class="filter-chip" data-crop="Carrot">Carrot</button>
+            <button type="button" class="filter-chip" data-crop="Beans">Beans &amp; Peas</button>
+            <button type="button" class="filter-chip" data-crop="Lettuce">Lettuce</button>
+            <button type="button" class="filter-chip" data-crop="Radish">Radish &amp; Turnip</button>
+            <button type="button" class="filter-chip" data-crop="Gourds">Gourds &amp; Pumpkin</button>
+            <button type="button" class="filter-chip" data-crop="Squash">Squash</button>
+            <button type="button" class="filter-chip" data-crop="Corn">Corn</button>
+            <button type="button" class="filter-chip" data-crop="Apple">Apple</button>
+            <button type="button" class="filter-chip" data-crop="Grape">Grape</button>
+            <button id="clear-catalog-filters" type="button" class="btn btn-ghost btn-sm">
+              Reset Filters
+            </button>
+          </div>
+        </div>
+
+        <div id="catalog-grid" class="catalog-grid"></div>
+      </section>
+    </main>
+
+    <!-- Disease Detail Modal (from Disease Encyclopedia) -->
+    <div id="disease-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-disease-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <span id="modal-disease-badge" class="status-badge">Disease</span>
+            <h2 id="modal-disease-title">—</h2>
+            <p id="modal-disease-pathogen" class="muted-note"></p>
+          </div>
+          <button id="close-disease-modal" type="button" class="btn btn-ghost btn-sm" aria-label="Close modal">
+            Close
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="medication-callout">
+            <h4>💊 Medicines Available in Pakistan (Dose per 20L Tank / ٹینکی)</h4>
+            <div id="modal-medication-gallery" class="medication-gallery"></div>
+            <ul id="modal-disease-medications" class="hidden"></ul>
+          </div>
+          <div class="remedy-columns">
+            <div class="remedy-block">
+              <h4>Visual Symptoms</h4>
+              <ul id="modal-disease-symptoms"></ul>
+
+              <h4>How to Prevent</h4>
+              <ul id="modal-disease-prevention"></ul>
+            </div>
+            <div class="remedy-block">
+              <h4>How to Treat</h4>
+              <ul id="modal-disease-treatment"></ul>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="modal-copy-guide" type="button" class="btn btn-secondary btn-sm">
+            Copy Care Guide
+          </button>
+          <button id="modal-go-diagnose" type="button" class="btn btn-primary btn-sm">
+            Diagnose a Leaf
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div id="lightbox-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+      <div class="modal-card modal-lightbox">
+        <div class="modal-header">
+          <h3 id="lightbox-title">Leaf Preview</h3>
+          <button id="close-lightbox-modal" type="button" class="btn btn-ghost btn-sm">
+            Close
+          </button>
+        </div>
+        <div class="lightbox-frame">
+          <img id="lightbox-img" alt="Expanded leaf inspection view" />
+        </div>
+      </div>
+    </div>
+
+    <script src="./diseases_fallback.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
