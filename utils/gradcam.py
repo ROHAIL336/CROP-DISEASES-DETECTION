@@ -104,8 +104,8 @@ class GradCAM:
         self.close()
 
 
-def _fill_mask_holes(foreground: np.ndarray) -> np.ndarray:
-    """Fill interior holes inside leaf foreground using border flood-fill on background."""
+def _fill_mask_holes(foreground: np.ndarray, max_hole_fraction: float = 0.035) -> np.ndarray:
+    """Fill small interior lesion holes inside leaf foreground without refilling large soil gaps."""
     h, w = foreground.shape
     outside = np.zeros((h, w), dtype=bool)
     q: deque[Tuple[int, int]] = deque()
@@ -129,7 +129,58 @@ def _fill_mask_holes(foreground: np.ndarray) -> np.ndarray:
                 outside[nr, nc] = True
                 q.append((nr, nc))
 
-    return ~outside
+    holes = (~foreground) & (~outside)
+    if not holes.any():
+        return foreground
+
+    max_hole_area = max(20, int(h * w * max_hole_fraction))
+    result = foreground.copy()
+    visited = np.zeros((h, w), dtype=bool)
+    for r0 in range(h):
+        for c0 in range(w):
+            if not holes[r0, c0] or visited[r0, c0]:
+                continue
+            hq: deque[Tuple[int, int]] = deque([(r0, c0)])
+            visited[r0, c0] = True
+            pixels: List[Tuple[int, int]] = []
+            while hq:
+                r, c = hq.popleft()
+                pixels.append((r, c))
+                for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    nr, nc = r + dr, c + dc
+                    if 0 <= nr < h and 0 <= nc < w and holes[nr, nc] and not visited[nr, nc]:
+                        visited[nr, nc] = True
+                        hq.append((nr, nc))
+            if len(pixels) <= max_hole_area:
+                for r, c in pixels:
+                    result[r, c] = True
+
+    return result
+
+
+def _morph_erode(mask: np.ndarray, steps: int = 1) -> np.ndarray:
+    """Binary 4-connected erosion."""
+    cur = mask.copy()
+    for _ in range(steps):
+        nxt = cur.copy()
+        nxt[1:-1, 1:-1] &= cur[:-2, 1:-1] & cur[2:, 1:-1] & cur[1:-1, :-2] & cur[1:-1, 2:]
+        nxt[0, :] = False
+        nxt[-1, :] = False
+        nxt[:, 0] = False
+        nxt[:, -1] = False
+        cur = nxt
+    return cur
+
+
+def _morph_dilate(mask: np.ndarray, steps: int = 1) -> np.ndarray:
+    """Binary 4-connected dilation."""
+    cur = mask.copy()
+    for _ in range(steps):
+        nxt = cur.copy()
+        nxt[1:-1, :] |= cur[:-2, :] | cur[2:, :]
+        nxt[:, 1:-1] |= cur[:, :-2] | cur[:, 2:]
+        cur = nxt
+    return cur
 
 
 def _keep_major_components(mask: np.ndarray, min_fraction: float = 0.02) -> np.ndarray:
@@ -212,12 +263,9 @@ def _keep_leaf_components(
     kept = np.zeros((h, w), dtype=bool)
     if leaf_comps:
         leaf_comps.sort(key=lambda x: x[0], reverse=True)
-        top_score = leaf_comps[0][0]
-        # Keep the primary leaf and any other substantial foliage components (>=25% of main leaf score)
-        for score, pixels in leaf_comps:
-            if score >= top_score * 0.25:
-                for r, c in pixels:
-                    kept[r, c] = True
+        # Keep ONLY the single primary hero leaf component (drops disconnected corner background leaves)
+        for r, c in leaf_comps[0][1]:
+            kept[r, c] = True
         return kept
 
     if all_comps:
@@ -230,11 +278,11 @@ def _keep_leaf_components(
 
 
 def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
-    """Segment ONLY the leaf foreground from studio, white, gray, dark, hand, or soil backgrounds.
+    """Segment ONLY the hero leaf foreground from studio, white, gray, dark, hand, or soil backgrounds.
 
-    Combines chlorophyll detection (ExG), border-seeded background flooding,
-    foliage-verified component filtering, and interior hole-filling so ONLY the leaf
-    silhouette (including its internal lesions) is kept.
+    Combines chlorophyll detection (ExG), dark-soil/shadow exclusion, border-seeded
+    background flooding, single hero-leaf component selection, and interior hole-filling
+    so ONLY the main leaf silhouette (including its internal lesions) is kept.
     """
     h, w, _ = rgb_float.shape
     r = rgb_float[..., 0]
@@ -249,9 +297,12 @@ def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
     # Chlorophyll green leaf pixels
     green_leaf = (exg > 0.035) & (g >= r * 0.96) & (g > b * 1.04) & (cmax > 0.07)
 
-    # Non-leaf background cues (sky blue, pure white/gray studio, near-black)
+    # Non-leaf background cues: sky blue, bright white/gray studio, deep shadow, and dark brown soil
     sky_blue = (b > g * 1.08) & (b > r * 1.12) & (cmax > 0.25)
+    dark_shadow = cmax < 0.22
+    dark_brown_soil = (r > g * 1.08) & (g < 0.42) & (cmax < 0.55)
     extreme_backdrop = ((cmax > 0.89) & (sat < 0.14)) | (cmax < 0.05) | sky_blue
+    soil_or_backdrop = extreme_backdrop | dark_shadow | dark_brown_soil
 
     # Border pixels that are not green foliage form background seeds
     border_coords: List[Tuple[int, int]] = []
@@ -267,14 +318,23 @@ def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
         for row, col in border_coords
         if not green_leaf[row, col]
     ]
+    border_total = max(len(border_coords), 1)
+    green_border_ratio = sum(1 for row, col in border_coords if green_leaf[row, col]) / border_total
+    soil_border_ratio = sum(
+        1 for row, col in border_coords if dark_brown_soil[row, col] or dark_shadow[row, col]
+    ) / border_total
+    is_outdoor_scene = (green_border_ratio > 0.12) or (soil_border_ratio > 0.12)
 
     bg_flood = np.zeros((h, w), dtype=bool)
     if seed_colors:
         border_median = np.median(np.asarray(seed_colors, dtype=np.float32), axis=0)
         dist_from_border_all = np.linalg.norm(rgb_float - border_median, axis=-1)
+        # In outdoor field photos protect bright yellow/tan leaf margins (cmax > 0.38);
+        # in studio photos protect darker diseased lesions too (cmax > 0.14).
+        min_edge_cmax = 0.38 if is_outdoor_scene else 0.14
         diseased_leaf_edge = (
             (sat > 0.24)
-            & (cmax > 0.14)
+            & (cmax > min_edge_cmax)
             & (r >= g * 0.85)
             & (b < g * 0.85)
             & (dist_from_border_all > 0.18)
@@ -306,16 +366,18 @@ def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
                     (dist_neighbor <= 0.065 and dist_border <= 0.24)
                     or dist_border <= 0.14
                     or is_neutral_studio
-                    or extreme_backdrop[nr, nc]
+                    or (soil_or_backdrop[nr, nc] if is_outdoor_scene else extreme_backdrop[nr, nc])
                 ):
                     bg_flood[nr, nc] = True
                     q.append((nr, nc))
 
-    raw_leaf = (~bg_flood) & (~extreme_backdrop)
+    if is_outdoor_scene:
+        raw_leaf = (~bg_flood) & (~soil_or_backdrop)
+    else:
+        raw_leaf = (~bg_flood) & (~extreme_backdrop)
 
     # If border flood missed textured background (e.g., soil/wood/hands), anchor strictly to green-seeded regions
     if raw_leaf.mean() > 0.78 and green_leaf.mean() > 0.05 and green_leaf.mean() < 0.65:
-        # Grow from green_leaf into adjacent non-background pixels up to a tight radius
         grown = green_leaf.copy()
         for _ in range(4):
             expanded = grown.copy()
@@ -328,9 +390,18 @@ def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
         fallback = (~extreme_backdrop) & (green_leaf | (sat > 0.14))
         return fallback if fallback.mean() >= 0.04 else np.ones((h, w), dtype=bool)
 
+    if is_outdoor_scene:
+        # Morphological opening (4px) severs thin stems & narrow bridges to corner background leaves
+        eroded = _morph_erode(raw_leaf, steps=4)
+        if eroded.mean() >= 0.05:
+            hero_core = _keep_leaf_components(eroded, green_leaf, min_fraction=0.015)
+            cleaned = _morph_dilate(hero_core, steps=5) & raw_leaf
+        else:
+            cleaned = _keep_leaf_components(raw_leaf, green_leaf, min_fraction=0.015)
+        return _fill_mask_holes(cleaned, max_hole_fraction=0.015)
+
     cleaned = _keep_leaf_components(raw_leaf, green_leaf, min_fraction=0.015)
-    filled = _fill_mask_holes(cleaned)
-    return filled
+    return _fill_mask_holes(cleaned, max_hole_fraction=0.25)
 
 
 def isolate_leaf_for_inference(

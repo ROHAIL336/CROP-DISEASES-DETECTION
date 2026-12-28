@@ -156,7 +156,7 @@
     }
   }
 
-  function fillMaskHoles(mask, width, height) {
+  function fillMaskHoles(mask, width, height, maxHoleFraction = 0.015) {
     const total = width * height;
     const outside = new Uint8Array(total);
     const q = new Int32Array(total);
@@ -200,9 +200,81 @@
       }
     }
 
-    const filled = new Uint8Array(total);
-    for (let i = 0; i < total; i++) filled[i] = outside[i] ? 0 : 1;
-    return filled;
+    const maxHoleArea = Math.max(20, Math.floor(total * maxHoleFraction));
+    const result = new Uint8Array(mask);
+    const visited = new Uint8Array(total);
+    const hq = new Int32Array(total);
+
+    for (let i = 0; i < total; i++) {
+      if (mask[i] || outside[i] || visited[i]) continue;
+      let hh = 0;
+      let ht = 0;
+      visited[i] = 1;
+      hq[ht++] = i;
+      const pixels = [];
+      while (hh < ht) {
+        const cur = hq[hh++];
+        pixels.push(cur);
+        const cr = (cur / width) | 0;
+        const cc = cur % width;
+        const nbs = [
+          cr > 0 ? cur - width : -1,
+          cr + 1 < height ? cur + width : -1,
+          cc > 0 ? cur - 1 : -1,
+          cc + 1 < width ? cur + 1 : -1,
+        ];
+        for (const nb of nbs) {
+          if (nb >= 0 && !mask[nb] && !outside[nb] && !visited[nb]) {
+            visited[nb] = 1;
+            hq[ht++] = nb;
+          }
+        }
+      }
+      if (pixels.length <= maxHoleArea) {
+        for (const idx of pixels) result[idx] = 1;
+      }
+    }
+    return result;
+  }
+
+  function morphErode(mask, width, height, steps = 1) {
+    let cur = new Uint8Array(mask);
+    for (let s = 0; s < steps; s++) {
+      const nxt = new Uint8Array(width * height);
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const i = y * width + x;
+          if (
+            cur[i] &&
+            cur[i - width] &&
+            cur[i + width] &&
+            cur[i - 1] &&
+            cur[i + 1]
+          ) {
+            nxt[i] = 1;
+          }
+        }
+      }
+      cur = nxt;
+    }
+    return cur;
+  }
+
+  function morphDilate(mask, width, height, steps = 1) {
+    let cur = new Uint8Array(mask);
+    for (let s = 0; s < steps; s++) {
+      const nxt = new Uint8Array(cur);
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const i = y * width + x;
+          if (cur[i - width] || cur[i + width] || cur[i - 1] || cur[i + 1]) {
+            nxt[i] = 1;
+          }
+        }
+      }
+      cur = nxt;
+    }
+    return cur;
   }
 
   function keepLeafComponents(mask, greenLeaf, width, height) {
@@ -265,12 +337,8 @@
     const kept = new Uint8Array(total);
     if (leafComps.length) {
       leafComps.sort((a, b) => b.score - a.score);
-      const topScore = leafComps[0].score;
-      for (const comp of leafComps) {
-        if (comp.score >= topScore * 0.25) {
-          for (const idx of comp.pixels) kept[idx] = 1;
-        }
-      }
+      // Keep ONLY the single primary hero leaf component (drops disconnected corner background leaves)
+      for (const idx of leafComps[0].pixels) kept[idx] = 1;
       return kept;
     }
 
@@ -292,6 +360,7 @@
     const cmax = new Float32Array(total);
     const greenLeaf = new Uint8Array(total);
     const extremeBackdrop = new Uint8Array(total);
+    const soilOrBackdrop = new Uint8Array(total);
 
     let greenTotal = 0;
     for (let i = 0; i < total; i++) {
@@ -312,8 +381,14 @@
         greenTotal++;
       }
       const skyBlue = b > g * 1.08 && b > r * 1.12 && mx > 0.25;
-      if ((mx > 0.89 && sat[i] < 0.14) || mx < 0.05 || skyBlue) {
+      const darkShadow = mx < 0.22;
+      const darkBrownSoil = r > g * 1.08 && g < 0.42 && mx < 0.55;
+      const isExtreme = (mx > 0.89 && sat[i] < 0.14) || mx < 0.05 || skyBlue;
+      if (isExtreme) {
         extremeBackdrop[i] = 1;
+      }
+      if (isExtreme || darkShadow || darkBrownSoil) {
+        soilOrBackdrop[i] = 1;
       }
     }
 
@@ -331,13 +406,23 @@
     const seedR = [];
     const seedG = [];
     const seedB = [];
+    let greenBorderCount = 0;
+    let soilBorderCount = 0;
     for (const idx of borderIndices) {
-      if (!greenLeaf[idx]) {
+      if (greenLeaf[idx]) {
+        greenBorderCount++;
+      } else {
         seedR.push(rArr[idx]);
         seedG.push(gArr[idx]);
         seedB.push(bArr[idx]);
       }
+      if (soilOrBackdrop[idx] && !extremeBackdrop[idx]) {
+        soilBorderCount++;
+      }
     }
+    const borderTotal = Math.max(borderIndices.length, 1);
+    const isOutdoorScene =
+      greenBorderCount / borderTotal > 0.12 || soilBorderCount / borderTotal > 0.12;
 
     const median = (arr) => {
       if (!arr.length) return 0.9;
@@ -350,6 +435,7 @@
       const bmR = median(seedR);
       const bmG = median(seedG);
       const bmB = median(seedB);
+      const minEdgeCmax = isOutdoorScene ? 0.38 : 0.14;
 
       const barrier = new Uint8Array(total);
       for (let i = 0; i < total; i++) {
@@ -364,7 +450,7 @@
         const distBorder = Math.sqrt(dr * dr + dg * dg + db * db);
         if (
           sat[i] > 0.24 &&
-          cmax[i] > 0.14 &&
+          cmax[i] > minEdgeCmax &&
           rArr[i] >= gArr[i] * 0.85 &&
           bArr[i] < gArr[i] * 0.85 &&
           distBorder > 0.18
@@ -405,11 +491,12 @@
           const distB = Math.sqrt(drb * drb + dgb * dgb + dbb * dbb);
           const isStudio =
             sat[nxt] < 0.14 && (cmax[nxt] > 0.80 || cmax[nxt] < 0.12);
+          const isDrop = isOutdoorScene ? soilOrBackdrop[nxt] : extremeBackdrop[nxt];
           if (
             (distN <= 0.065 && distB <= 0.24) ||
             distB <= 0.14 ||
             isStudio ||
-            extremeBackdrop[nxt]
+            isDrop
           ) {
             bgFlood[nxt] = 1;
             queue[tail++] = nxt;
@@ -421,7 +508,8 @@
     let rawLeaf = new Uint8Array(total);
     let leafCount = 0;
     for (let i = 0; i < total; i++) {
-      if (!bgFlood[i] && !extremeBackdrop[i]) {
+      const blocked = isOutdoorScene ? soilOrBackdrop[i] : extremeBackdrop[i];
+      if (!bgFlood[i] && !blocked) {
         rawLeaf[i] = 1;
         leafCount++;
       }
@@ -470,8 +558,28 @@
       return { leafMask: rawLeaf, rArr, gArr, bArr, sat, cmax };
     }
 
+    if (isOutdoorScene) {
+      const eroded = morphErode(rawLeaf, width, height, 4);
+      let erodedCount = 0;
+      for (let i = 0; i < total; i++) if (eroded[i]) erodedCount++;
+
+      let cleaned;
+      if (erodedCount / total >= 0.05) {
+        const heroCore = keepLeafComponents(eroded, greenLeaf, width, height);
+        const dilatedHero = morphDilate(heroCore, width, height, 5);
+        cleaned = new Uint8Array(total);
+        for (let i = 0; i < total; i++) {
+          if (dilatedHero[i] && rawLeaf[i]) cleaned[i] = 1;
+        }
+      } else {
+        cleaned = keepLeafComponents(rawLeaf, greenLeaf, width, height);
+      }
+      const leafMask = fillMaskHoles(cleaned, width, height, 0.015);
+      return { leafMask, rArr, gArr, bArr, sat, cmax };
+    }
+
     const cleaned = keepLeafComponents(rawLeaf, greenLeaf, width, height);
-    const leafMask = fillMaskHoles(cleaned, width, height);
+    const leafMask = fillMaskHoles(cleaned, width, height, 0.25);
     return { leafMask, rArr, gArr, bArr, sat, cmax };
   }
 
