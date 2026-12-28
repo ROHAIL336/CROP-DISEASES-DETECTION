@@ -1,0 +1,11 @@
+.venv
+__pycache__
+*.pyc
+data/plantvillage_split
+notebooks
+backend
+utils
+models
+app.py
+start_app.bat
+requirements.txt

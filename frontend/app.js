@@ -8,6 +8,8 @@ const DEFAULT_API_BASE =
 
 const state = {
   apiBase: localStorage.getItem("crop_api_base") || DEFAULT_API_BASE,
+  backendReady: false,
+  browserAiReady: false,
   selectedFile: null,
   originalPreviewUrl: null,
   gradcamDataUri: null,
@@ -243,14 +245,21 @@ function setStatusPill(variant, text) {
 }
 
 async function checkApiHealth() {
-  setStatusPill("status-checking", "Checking API...");
+  setStatusPill("status-checking", "Checking AI Engine...");
+  state.backendReady = false;
+  state.browserAiReady = false;
   try {
-    const response = await fetchWithTimeout(apiUrl("/api/health"), {}, 2500);
+    const response = await fetchWithTimeout(apiUrl("/api/health"), {}, 2000);
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
+    const contentType = response.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      throw new Error("Non-JSON response");
+    }
     const data = await response.json();
     if (data.model_loaded) {
+      state.backendReady = true;
       setStatusPill("status-ok", `Model Ready (${data.num_classes} classes)`);
       el.modelMissingBanner.classList.add("hidden");
     } else {
@@ -259,8 +268,14 @@ async function checkApiHealth() {
       el.modelMissingBanner.classList.remove("hidden");
     }
   } catch {
-    setStatusPill("status-offline", "Backend Offline");
-    el.modelMissingBanner.classList.add("hidden");
+    if (window.BrowserLeafEngine && (await window.BrowserLeafEngine.isReady())) {
+      state.browserAiReady = true;
+      setStatusPill("status-ok", "Browser AI Ready (38 classes)");
+      el.modelMissingBanner.classList.add("hidden");
+    } else {
+      setStatusPill("status-offline", "Backend Offline");
+      el.modelMissingBanner.classList.add("hidden");
+    }
   }
 }
 
@@ -641,38 +656,76 @@ async function analyzeLeaf() {
 
   state.abortController = new AbortController();
 
+  const threshold = Number(el.thresholdSlider.value) / 100;
+  const alpha = Number(el.alphaSlider.value) / 100;
+  const vegetable = el.vegetableSelect.value || "auto";
+
   const formData = new FormData();
   formData.append("file", state.selectedFile);
-  formData.append("threshold", (Number(el.thresholdSlider.value) / 100).toFixed(2));
-  formData.append("alpha", (Number(el.alphaSlider.value) / 100).toFixed(2));
+  formData.append("threshold", threshold.toFixed(2));
+  formData.append("alpha", alpha.toFixed(2));
   formData.append("include_gradcam", "true");
-  formData.append("vegetable", el.vegetableSelect.value || "auto");
+  formData.append("vegetable", vegetable);
 
   try {
-    const response = await fetch(apiUrl("/api/predict"), {
-      method: "POST",
-      body: formData,
-      signal: state.abortController.signal,
-    });
-    const payload = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      const detailMsg =
-        payload?.detail?.message ||
-        payload?.detail ||
-        `Server returned HTTP ${response.status}`;
-      throw new Error(detailMsg);
+    let payload = null;
+    if (state.backendReady) {
+      const response = await fetch(apiUrl("/api/predict"), {
+        method: "POST",
+        body: formData,
+        signal: state.abortController.signal,
+      });
+      payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const detailMsg =
+          payload?.detail?.message ||
+          payload?.detail ||
+          `Server returned HTTP ${response.status}`;
+        throw new Error(detailMsg);
+      }
+    } else if (window.BrowserLeafEngine && (state.browserAiReady || (await window.BrowserLeafEngine.isReady()))) {
+      state.browserAiReady = true;
+      payload = await window.BrowserLeafEngine.analyze(state.selectedFile, {
+        threshold,
+        alpha,
+        vegetable,
+      });
+    } else {
+      const response = await fetch(apiUrl("/api/predict"), {
+        method: "POST",
+        body: formData,
+        signal: state.abortController.signal,
+      });
+      payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(
+          payload?.detail?.message || payload?.detail || `Server returned HTTP ${response.status}`
+        );
+      }
     }
 
     displayPrediction(payload);
   } catch (err) {
     if (err.name === "AbortError") {
       el.emptyResultsState.classList.remove("hidden");
+    } else if (err instanceof TypeError && window.BrowserLeafEngine && (await window.BrowserLeafEngine.isReady())) {
+      try {
+        const payload = await window.BrowserLeafEngine.analyze(state.selectedFile, {
+          threshold,
+          alpha,
+          vegetable,
+        });
+        displayPrediction(payload);
+        return;
+      } catch (innerErr) {
+        el.errorMessage.textContent = innerErr.message;
+        el.errorState.classList.remove("hidden");
+      }
     } else if (err instanceof TypeError) {
       el.errorMessage.textContent =
         `Cannot reach the FastAPI backend at ${state.apiBase}. ` +
         "Start the backend server with `uvicorn backend.main:app --host 127.0.0.1 --port 8000` " +
-        "or update the URL in API Settings.";
+        "or deploy with `assets/model.onnx` for browser AI inference.";
       el.errorState.classList.remove("hidden");
     } else {
       el.errorMessage.textContent = err.message;
