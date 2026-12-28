@@ -949,32 +949,34 @@ function bindEvents() {
   }
 
   if (el.installAppBtn) {
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      state.deferredInstallPrompt = event;
-      el.installAppBtn.classList.remove("hidden");
-    });
+    const isStandaloneApp =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      window.navigator.standalone === true ||
+      document.referrer.startsWith("android-app://");
 
-    window.addEventListener("appinstalled", () => {
-      state.deferredInstallPrompt = null;
-      el.installAppBtn.textContent = "✅ App Installed";
-      setTimeout(() => el.installAppBtn.classList.add("hidden"), 2000);
-    });
+    if (isStandaloneApp) {
+      el.installAppBtn.classList.add("hidden");
+    } else {
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        state.deferredInstallPrompt = event;
+        el.installAppBtn.classList.remove("hidden");
+      });
 
-    el.installAppBtn.addEventListener("click", async () => {
-      if (state.deferredInstallPrompt) {
+      window.addEventListener("appinstalled", () => {
+        state.deferredInstallPrompt = null;
+        el.installAppBtn.classList.add("hidden");
+      });
+
+      el.installAppBtn.addEventListener("click", async () => {
+        if (!state.deferredInstallPrompt) return;
         state.deferredInstallPrompt.prompt();
         await state.deferredInstallPrompt.userChoice;
         state.deferredInstallPrompt = null;
-      } else {
-        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-        alert(
-          isIOS
-            ? "To install on iPhone/iPad:\n1. Tap the Share button (⬆️) in Safari\n2. Tap 'Add to Home Screen'\n3. Tap 'Add' — the app icon will appear on your home screen!"
-            : "To install as an App:\n• On Android Chrome: Tap Menu (⋮) → 'Install app' or 'Add to Home screen'.\n• On Windows/Desktop Chrome or Edge: Click the Install icon in the right side of the address bar."
-        );
-      }
-    });
+        el.installAppBtn.classList.add("hidden");
+      });
+    }
   }
 
   el.toggleApiConfig.addEventListener("click", () => {

@@ -1320,3 +1320,10 @@ body {
     height: 150px;
   }
 }
+
+/* Hide Install App button automatically when running inside installed APK / standalone PWA */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  #install-app-btn {
+    display: none !important;
+  }
+}
