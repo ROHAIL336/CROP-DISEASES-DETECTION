@@ -18,7 +18,9 @@ const state = {
   diseases: [],
   activeCropFilter: "all",
   searchQuery: "",
+  catalogVisibleCount: 48,
   lastRemedy: null,
+  lastDisplayName: "",
   modalRemedy: null,
   abortController: null,
 };
@@ -125,10 +127,24 @@ const el = {
   remedyPrevention: document.getElementById("remedy-prevention"),
   remedyTreatment: document.getElementById("remedy-treatment"),
 
+  onlineResourcesCard: document.getElementById("online-resources-card"),
+  onlineStatusNote: document.getElementById("online-status-note"),
+  refreshOnlineBtn: document.getElementById("refresh-online-btn"),
+  onlineLoading: document.getElementById("online-loading"),
+  onlineContent: document.getElementById("online-content"),
+  onlineWikiBox: document.getElementById("online-wiki-box"),
+  onlineTaxonomyBox: document.getElementById("online-taxonomy-box"),
+  onlinePapersBox: document.getElementById("online-papers-box"),
+  onlinePapersList: document.getElementById("online-papers-list"),
+  onlinePortalsRow: document.getElementById("online-portals-row"),
+
   catalogSearch: document.getElementById("catalog-search"),
   cropFilters: document.querySelectorAll(".filter-chip"),
   clearCatalogFilters: document.getElementById("clear-catalog-filters"),
+  catalogCountLabel: document.getElementById("catalog-count-label"),
   catalogGrid: document.getElementById("catalog-grid"),
+  catalogPagination: document.getElementById("catalog-pagination"),
+  catalogLoadMoreBtn: document.getElementById("catalog-load-more-btn"),
 
   diseaseModal: document.getElementById("disease-modal"),
   modalDiseaseBadge: document.getElementById("modal-disease-badge"),
@@ -389,9 +405,153 @@ function closeLightbox() {
   el.lightboxModal.classList.add("hidden");
 }
 
+let vegetableSelectPopulated = false;
+
+function populateVegetableSelect() {
+  if (vegetableSelectPopulated || !el.vegetableSelect || !state.diseases.length) return;
+  const crops = Array.from(
+    new Set(state.diseases.map((d) => (d.crop || "").trim()).filter(Boolean))
+  ).sort((a, b) => a.localeCompare(b));
+  if (!crops.length) return;
+
+  const currentVal = el.vegetableSelect.value || "auto";
+  el.vegetableSelect.innerHTML = "";
+  const autoOpt = document.createElement("option");
+  autoOpt.value = "auto";
+  autoOpt.textContent = `Auto-Detect (All Leaves — ${window.VEGETABLE_DISEASE_COUNT || 999} Vegetable Diseases)`;
+  el.vegetableSelect.appendChild(autoOpt);
+
+  crops.forEach((crop) => {
+    const opt = document.createElement("option");
+    opt.value = crop;
+    opt.textContent = crop;
+    el.vegetableSelect.appendChild(opt);
+  });
+
+  el.vegetableSelect.value = crops.includes(currentVal) ? currentVal : "auto";
+  vegetableSelectPopulated = true;
+}
+
+async function loadOnlineResourcesForRemedy(remedy, displayTitle) {
+  if (!window.OnlineDiseaseResources || !el.onlineResourcesCard) return;
+
+  const diseaseName = remedy?.common_name || displayTitle || "Plant leaf disease";
+  const cropName = remedy?.crop || "";
+  const pathogen = remedy?.pathogen_or_cause || "";
+  const wikiQuery = remedy?.wiki_query || "";
+
+  el.onlineLoading.classList.remove("hidden");
+  el.onlineWikiBox.classList.add("hidden");
+  el.onlineTaxonomyBox.classList.add("hidden");
+  el.onlinePapersBox.classList.add("hidden");
+  el.onlineStatusNote.textContent = `Searching online agricultural databases for "${diseaseName}"...`;
+
+  try {
+    const online = await window.OnlineDiseaseResources.fetchOnlineResources({
+      diseaseName,
+      cropName,
+      pathogen,
+      wikiQuery,
+    });
+
+    el.onlineLoading.classList.add("hidden");
+
+    if (online.wikipedia) {
+      el.onlineWikiBox.innerHTML = "";
+      const wrap = document.createElement("div");
+      wrap.className = "online-wiki-inner";
+      if (online.wikipedia.thumbnail) {
+        const img = document.createElement("img");
+        img.src = online.wikipedia.thumbnail;
+        img.alt = online.wikipedia.title;
+        img.className = "online-wiki-thumb";
+        img.loading = "lazy";
+        wrap.appendChild(img);
+      }
+      const textWrap = document.createElement("div");
+      textWrap.className = "online-wiki-text";
+      const h4 = document.createElement("h4");
+      h4.textContent = `📖 Wikipedia Overview: ${online.wikipedia.title}`;
+      const p = document.createElement("p");
+      p.textContent = online.wikipedia.extract;
+      const link = document.createElement("a");
+      link.href = online.wikipedia.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "online-ext-link";
+      link.textContent = "Read full article on Wikipedia →";
+      textWrap.append(h4, p, link);
+      wrap.appendChild(textWrap);
+      el.onlineWikiBox.appendChild(wrap);
+      el.onlineWikiBox.classList.remove("hidden");
+    }
+
+    if (online.taxonomy) {
+      el.onlineTaxonomyBox.innerHTML = "";
+      const badge = document.createElement("div");
+      badge.className = "online-taxonomy-pill";
+      const parts = [
+        online.taxonomy.scientificName,
+        online.taxonomy.kingdom && `Kingdom: ${online.taxonomy.kingdom}`,
+        online.taxonomy.phylum && `Phylum: ${online.taxonomy.phylum}`,
+        online.taxonomy.family && `Family: ${online.taxonomy.family}`,
+      ].filter(Boolean);
+      const span = document.createElement("span");
+      span.textContent = `🧬 GBIF Verified Pathogen Taxonomy: ${parts.join(" • ")}`;
+      const link = document.createElement("a");
+      link.href = online.taxonomy.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "online-ext-link";
+      link.textContent = "GBIF Record →";
+      badge.append(span, link);
+      el.onlineTaxonomyBox.appendChild(badge);
+      el.onlineTaxonomyBox.classList.remove("hidden");
+    }
+
+    if (online.papers && online.papers.length) {
+      el.onlinePapersList.innerHTML = "";
+      online.papers.forEach((paper) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = paper.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = paper.title;
+        const meta = document.createElement("span");
+        meta.className = "muted-note";
+        meta.textContent = ` (${paper.year || "n.d."} • ${paper.citations} citations)`;
+        li.append(a, meta);
+        el.onlinePapersList.appendChild(li);
+      });
+      el.onlinePapersBox.classList.remove("hidden");
+    }
+
+    el.onlinePortalsRow.innerHTML = "";
+    (online.portals || []).forEach((portal) => {
+      const a = document.createElement("a");
+      a.href = portal.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = "portal-chip";
+      a.textContent = `${portal.name} (${portal.tag}) ↗`;
+      el.onlinePortalsRow.appendChild(a);
+    });
+
+    el.onlineStatusNote.textContent = online.onlineAvailable
+      ? `Live online data loaded for "${online.query}" from Wikipedia, OpenAlex & GBIF.`
+      : `Direct online agricultural portals ready for "${online.query}" (offline or network restricted).`;
+  } catch {
+    el.onlineLoading.classList.add("hidden");
+    el.onlineStatusNote.textContent =
+      "Online lookup unavailable right now — local 999-disease guide and portal links are shown below.";
+  }
+}
+
 function clearCatalogFilters() {
   state.searchQuery = "";
   state.activeCropFilter = "all";
+  state.catalogVisibleCount = 48;
   el.catalogSearch.value = "";
   el.cropFilters.forEach((chip) => {
     chip.classList.toggle("active", chip.dataset.crop === "all");
@@ -400,6 +560,7 @@ function clearCatalogFilters() {
 }
 
 function renderCatalog() {
+  populateVegetableSelect();
   const q = state.searchQuery.trim().toLowerCase();
   const cropFilter = state.activeCropFilter;
 
@@ -422,8 +583,15 @@ function renderCatalog() {
     return searchable.includes(q);
   });
 
+  if (el.catalogCountLabel) {
+    const vegCount = window.VEGETABLE_DISEASE_COUNT || 999;
+    const shownCount = Math.min(filtered.length, state.catalogVisibleCount);
+    el.catalogCountLabel.textContent = `Showing ${shownCount} of ${filtered.length} matching diseases (Database: ${vegCount} Vegetable Diseases + Core Crops = ${state.diseases.length} total)`;
+  }
+
   if (!filtered.length) {
     el.catalogGrid.innerHTML = "";
+    if (el.catalogPagination) el.catalogPagination.classList.add("hidden");
     const emptyCard = document.createElement("div");
     emptyCard.className = "card";
     emptyCard.innerHTML = `
@@ -439,8 +607,9 @@ function renderCatalog() {
     return;
   }
 
+  const visibleItems = filtered.slice(0, state.catalogVisibleCount);
   el.catalogGrid.innerHTML = "";
-  filtered.forEach((item) => {
+  visibleItems.forEach((item) => {
     const card = document.createElement("article");
     card.className = "card catalog-card";
 
@@ -467,6 +636,16 @@ function renderCatalog() {
       .addEventListener("click", () => openDiseaseModal(item));
     el.catalogGrid.appendChild(card);
   });
+
+  if (el.catalogPagination && el.catalogLoadMoreBtn) {
+    if (filtered.length > visibleItems.length) {
+      const remaining = filtered.length - visibleItems.length;
+      el.catalogLoadMoreBtn.textContent = `Load More Diseases (${remaining} remaining)`;
+      el.catalogPagination.classList.remove("hidden");
+    } else {
+      el.catalogPagination.classList.add("hidden");
+    }
+  }
 }
 
 function setSelectedFile(file) {
@@ -557,6 +736,7 @@ function captureCameraFrame() {
 function displayPrediction(data) {
   state.gradcamDataUri = data.gradcam_image_base64 || state.originalPreviewUrl;
   state.lastRemedy = data.remedy || null;
+  state.lastDisplayName = data.display_name || "";
 
   el.originalPreview.src = state.originalPreviewUrl;
   el.isolatedPreview.src = data.isolated_leaf_image_base64 || state.originalPreviewUrl;
@@ -636,6 +816,7 @@ function displayPrediction(data) {
   }
 
   el.resultsContent.classList.remove("hidden");
+  loadOnlineResourcesForRemedy(data.remedy, data.display_name);
 }
 
 async function analyzeLeaf() {
@@ -919,8 +1100,17 @@ function bindEvents() {
   });
   el.printRemedyBtn.addEventListener("click", () => window.print());
 
+  if (el.refreshOnlineBtn) {
+    el.refreshOnlineBtn.addEventListener("click", () => {
+      if (state.lastRemedy || state.lastDisplayName) {
+        loadOnlineResourcesForRemedy(state.lastRemedy, state.lastDisplayName);
+      }
+    });
+  }
+
   el.catalogSearch.addEventListener("input", (event) => {
     state.searchQuery = event.target.value;
+    state.catalogVisibleCount = 48;
     renderCatalog();
   });
 
@@ -929,9 +1119,17 @@ function bindEvents() {
       el.cropFilters.forEach((c) => c.classList.remove("active"));
       chip.classList.add("active");
       state.activeCropFilter = chip.dataset.crop;
+      state.catalogVisibleCount = 48;
       renderCatalog();
     });
   });
+
+  if (el.catalogLoadMoreBtn) {
+    el.catalogLoadMoreBtn.addEventListener("click", () => {
+      state.catalogVisibleCount += 60;
+      renderCatalog();
+    });
+  }
 
   el.clearCatalogFilters.addEventListener("click", clearCatalogFilters);
 

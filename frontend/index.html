@@ -477,6 +477,39 @@
                   </div>
                 </div>
               </details>
+
+              <!-- Live Online Agricultural Resources Card -->
+              <article id="online-resources-card" class="card online-resources-card">
+                <div class="card-header">
+                  <div>
+                    <h3>🌐 Live Online Agricultural Data &amp; Research</h3>
+                    <p id="online-status-note" class="muted-note">
+                      Automatically fetched from Wikipedia, OpenAlex Research, GBIF Taxonomy &amp; Global Agri Portals
+                    </p>
+                  </div>
+                  <button id="refresh-online-btn" type="button" class="btn btn-secondary btn-xs">
+                    Refresh Online Data
+                  </button>
+                </div>
+
+                <div id="online-loading" class="online-loading hidden">
+                  <div class="spinner spinner-sm"></div>
+                  <span>Fetching live disease data from online agricultural resources...</span>
+                </div>
+
+                <div id="online-content" class="online-content">
+                  <div id="online-wiki-box" class="online-wiki-box hidden"></div>
+                  <div id="online-taxonomy-box" class="online-taxonomy-box hidden"></div>
+                  <div id="online-papers-box" class="online-papers-box hidden">
+                    <h4>📚 Peer-Reviewed Plant Pathology Research (OpenAlex)</h4>
+                    <ul id="online-papers-list" class="online-papers-list"></ul>
+                  </div>
+                  <div class="online-portals-wrap">
+                    <h4>🔗 Direct Online Agricultural Portals</h4>
+                    <div id="online-portals-row" class="online-portals-row"></div>
+                  </div>
+                </div>
+              </article>
             </div>
           </section>
         </div>
@@ -519,7 +552,15 @@
           </div>
         </div>
 
+        <div class="catalog-meta-bar">
+          <span id="catalog-count-label" class="muted-note">Loading 999+ vegetable diseases...</span>
+        </div>
         <div id="catalog-grid" class="catalog-grid"></div>
+        <div id="catalog-pagination" class="catalog-pagination hidden">
+          <button id="catalog-load-more-btn" type="button" class="btn btn-secondary">
+            Load More Diseases
+          </button>
+        </div>
       </section>
     </main>
 
@@ -584,6 +625,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
     <script src="./diseases_fallback.js"></script>
+    <script src="./online_resources.js"></script>
     <script src="./onnx_engine.js"></script>
     <script src="./app.js"></script>
   </body>

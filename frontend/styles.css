@@ -1161,3 +1161,162 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Live Online Agricultural Resources Card & 999-Disease Pagination */
+.online-resources-card {
+  margin-top: 1rem;
+  border-left: 4px solid #0ea5e9;
+}
+
+.online-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  margin-top: 0.75rem;
+  border-radius: 10px;
+  background: #f0f9ff;
+  color: #0369a1;
+  font-size: 0.92rem;
+}
+
+.spinner-sm {
+  width: 20px;
+  height: 20px;
+  border-width: 2.5px;
+  margin: 0;
+}
+
+.online-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 0.85rem;
+}
+
+.online-wiki-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.95rem;
+}
+
+.online-wiki-inner {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.online-wiki-thumb {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 1px solid #cbd5e1;
+}
+
+.online-wiki-text h4,
+.online-papers-box h4,
+.online-portals-wrap h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.online-wiki-text p {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.online-ext-link {
+  color: #0284c7;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.online-ext-link:hover {
+  text-decoration: underline;
+}
+
+.online-taxonomy-pill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.86rem;
+  color: #065f46;
+}
+
+.online-papers-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+}
+
+.online-papers-list a {
+  color: #0369a1;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.online-papers-list a:hover {
+  text-decoration: underline;
+}
+
+.online-portals-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.portal-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.78rem;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid #bae6fd;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.portal-chip:hover {
+  background: #bae6fd;
+  transform: translateY(-1px);
+}
+
+.catalog-meta-bar {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.catalog-pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .online-wiki-inner {
+    flex-direction: column;
+  }
+  .online-wiki-thumb {
+    width: 100%;
+    height: 150px;
+  }
+}
