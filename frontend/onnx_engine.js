@@ -156,6 +156,133 @@
     }
   }
 
+  function fillMaskHoles(mask, width, height) {
+    const total = width * height;
+    const outside = new Uint8Array(total);
+    const q = new Int32Array(total);
+    let head = 0;
+    let tail = 0;
+
+    for (let r = 0; r < height; r++) {
+      for (const c of [0, width - 1]) {
+        const idx = r * width + c;
+        if (!mask[idx] && !outside[idx]) {
+          outside[idx] = 1;
+          q[tail++] = idx;
+        }
+      }
+    }
+    for (let c = 0; c < width; c++) {
+      for (const r of [0, height - 1]) {
+        const idx = r * width + c;
+        if (!mask[idx] && !outside[idx]) {
+          outside[idx] = 1;
+          q[tail++] = idx;
+        }
+      }
+    }
+
+    while (head < tail) {
+      const cur = q[head++];
+      const cr = (cur / width) | 0;
+      const cc = cur % width;
+      const nbs = [
+        cr > 0 ? cur - width : -1,
+        cr + 1 < height ? cur + width : -1,
+        cc > 0 ? cur - 1 : -1,
+        cc + 1 < width ? cur + 1 : -1,
+      ];
+      for (const nb of nbs) {
+        if (nb >= 0 && !mask[nb] && !outside[nb]) {
+          outside[nb] = 1;
+          q[tail++] = nb;
+        }
+      }
+    }
+
+    const filled = new Uint8Array(total);
+    for (let i = 0; i < total; i++) filled[i] = outside[i] ? 0 : 1;
+    return filled;
+  }
+
+  function keepLeafComponents(mask, greenLeaf, width, height) {
+    const total = width * height;
+    const minArea = Math.max(12, Math.floor(total * 0.015));
+    const visited = new Uint8Array(total);
+    const q = new Int32Array(total);
+    const leafComps = [];
+    const allComps = [];
+
+    const cyImg = height / 2.0;
+    const cxImg = width / 2.0;
+    const maxDist = Math.hypot(cyImg, cxImg) + 1e-6;
+
+    for (let i = 0; i < total; i++) {
+      if (!mask[i] || visited[i]) continue;
+      let head = 0;
+      let tail = 0;
+      visited[i] = 1;
+      q[tail++] = i;
+      const pixels = [];
+      let greenHits = 0;
+      let sumR = 0;
+      let sumC = 0;
+
+      while (head < tail) {
+        const cur = q[head++];
+        pixels.push(cur);
+        const cr = (cur / width) | 0;
+        const cc = cur % width;
+        sumR += cr;
+        sumC += cc;
+        if (greenLeaf[cur]) greenHits++;
+        const nbs = [
+          cr > 0 ? cur - width : -1,
+          cr + 1 < height ? cur + width : -1,
+          cc > 0 ? cur - 1 : -1,
+          cc + 1 < width ? cur + 1 : -1,
+        ];
+        for (const nb of nbs) {
+          if (nb >= 0 && mask[nb] && !visited[nb]) {
+            visited[nb] = 1;
+            q[tail++] = nb;
+          }
+        }
+      }
+
+      const area = pixels.length;
+      if (area < minArea) continue;
+      allComps.push({ area, pixels });
+      const greenRatio = greenHits / area;
+      if (greenRatio >= 0.14 || greenHits >= Math.max(25, Math.floor(total * 0.008))) {
+        const distCenter = Math.hypot(sumR / area - cyImg, sumC / area - cxImg);
+        const centerWeight = 1.0 - 0.35 * (distCenter / maxDist);
+        const score = area * (0.5 + greenRatio) * centerWeight;
+        leafComps.push({ score, pixels });
+      }
+    }
+
+    const kept = new Uint8Array(total);
+    if (leafComps.length) {
+      leafComps.sort((a, b) => b.score - a.score);
+      const topScore = leafComps[0].score;
+      for (const comp of leafComps) {
+        if (comp.score >= topScore * 0.25) {
+          for (const idx of comp.pixels) kept[idx] = 1;
+        }
+      }
+      return kept;
+    }
+
+    if (allComps.length) {
+      allComps.sort((a, b) => b.area - a.area);
+      for (const idx of allComps[0].pixels) kept[idx] = 1;
+      return kept;
+    }
+
+    return mask;
+  }
+
   function extractLeafMask(rgba, width, height) {
     const total = width * height;
     const rArr = new Float32Array(total);
@@ -164,7 +291,9 @@
     const sat = new Float32Array(total);
     const cmax = new Float32Array(total);
     const greenLeaf = new Uint8Array(total);
+    const extremeBackdrop = new Uint8Array(total);
 
+    let greenTotal = 0;
     for (let i = 0; i < total; i++) {
       const p = i * 4;
       const r = rgba[p] / 255.0;
@@ -178,8 +307,13 @@
       cmax[i] = mx;
       sat[i] = (mx - mn) / (mx + 1e-6);
       const exg = 2.0 * g - r - b;
-      if (exg > 0.035 && g >= r * 0.98 && g > b * 1.03 && mx > 0.07) {
+      if (exg > 0.035 && g >= r * 0.96 && g > b * 1.04 && mx > 0.07) {
         greenLeaf[i] = 1;
+        greenTotal++;
+      }
+      const skyBlue = b > g * 1.08 && b > r * 1.12 && mx > 0.25;
+      if ((mx > 0.89 && sat[i] < 0.14) || mx < 0.05 || skyBlue) {
+        extremeBackdrop[i] = 1;
       }
     }
 
@@ -223,6 +357,7 @@
           barrier[i] = 1;
           continue;
         }
+        if (extremeBackdrop[i]) continue;
         const dr = rArr[i] - bmR;
         const dg = gArr[i] - bmG;
         const db = bArr[i] - bmB;
@@ -270,7 +405,12 @@
           const distB = Math.sqrt(drb * drb + dgb * dgb + dbb * dbb);
           const isStudio =
             sat[nxt] < 0.14 && (cmax[nxt] > 0.80 || cmax[nxt] < 0.12);
-          if ((distN <= 0.065 && distB <= 0.24) || distB <= 0.14 || isStudio) {
+          if (
+            (distN <= 0.065 && distB <= 0.24) ||
+            distB <= 0.14 ||
+            isStudio ||
+            extremeBackdrop[nxt]
+          ) {
             bgFlood[nxt] = 1;
             queue[tail++] = nxt;
           }
@@ -278,20 +418,60 @@
       }
     }
 
-    const leafMask = new Uint8Array(total);
+    let rawLeaf = new Uint8Array(total);
     let leafCount = 0;
     for (let i = 0; i < total; i++) {
-      const extremeBg =
-        (cmax[i] > 0.90 && sat[i] < 0.13) || cmax[i] < 0.05;
-      if (!bgFlood[i] && !extremeBg) {
-        leafMask[i] = 1;
+      if (!bgFlood[i] && !extremeBackdrop[i]) {
+        rawLeaf[i] = 1;
         leafCount++;
       }
     }
 
-    if (leafCount / total < 0.06) {
-      leafMask.fill(1);
+    // If textured background resisted border flood, anchor strictly to green-seeded foliage
+    const greenFraction = greenTotal / total;
+    if (leafCount / total > 0.78 && greenFraction > 0.05 && greenFraction < 0.65) {
+      let grown = new Uint8Array(greenLeaf);
+      for (let step = 0; step < 4; step++) {
+        const next = new Uint8Array(grown);
+        for (let y = 1; y < height - 1; y++) {
+          for (let x = 1; x < width - 1; x++) {
+            const idx = y * width + x;
+            if (
+              rawLeaf[idx] &&
+              (grown[idx - width] ||
+                grown[idx + width] ||
+                grown[idx - 1] ||
+                grown[idx + 1])
+            ) {
+              next[idx] = 1;
+            }
+          }
+        }
+        grown = next;
+      }
+      rawLeaf = grown;
+      leafCount = 0;
+      for (let i = 0; i < total; i++) if (rawLeaf[i]) leafCount++;
     }
+
+    if (leafCount / total < 0.04) {
+      const fallback = new Uint8Array(total);
+      let fbCount = 0;
+      for (let i = 0; i < total; i++) {
+        if (!extremeBackdrop[i] && (greenLeaf[i] || sat[i] > 0.14)) {
+          fallback[i] = 1;
+          fbCount++;
+        }
+      }
+      if (fbCount / total >= 0.04) {
+        return { leafMask: fallback, rArr, gArr, bArr, sat, cmax };
+      }
+      rawLeaf.fill(1);
+      return { leafMask: rawLeaf, rArr, gArr, bArr, sat, cmax };
+    }
+
+    const cleaned = keepLeafComponents(rawLeaf, greenLeaf, width, height);
+    const leafMask = fillMaskHoles(cleaned, width, height);
     return { leafMask, rArr, gArr, bArr, sat, cmax };
   }
 
@@ -335,11 +515,11 @@
     wctx.drawImage(img, 0, 0, srcW, srcH);
 
     const leafFraction = fgCount / (grid * grid);
-    if (leafFraction >= 0.85 || fgCount === 0) {
+    if (leafFraction >= 0.95 || fgCount === 0) {
       return work;
     }
 
-    // Dilate mask by 2px so leaf margins stay intact
+    // Dilate mask by 2px so leaf tips and margins stay intact
     const dilated = new Uint8Array(leafMask);
     for (let step = 0; step < 2; step++) {
       const prev = new Uint8Array(dilated);

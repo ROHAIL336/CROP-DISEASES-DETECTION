@@ -161,12 +161,80 @@ def _keep_major_components(mask: np.ndarray, min_fraction: float = 0.02) -> np.n
     return kept if kept.any() else mask
 
 
-def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
-    """Segment ONLY the leaf foreground from studio, white, gray, dark, or soil backgrounds.
+def _keep_leaf_components(
+    mask: np.ndarray,
+    green_leaf: np.ndarray,
+    min_fraction: float = 0.015,
+) -> np.ndarray:
+    """Keep only foreground components that represent actual foliage (filtering out hands/soil/pots)."""
+    h, w = mask.shape
+    min_area = max(12, int(h * w * min_fraction))
+    visited = np.zeros((h, w), dtype=bool)
+    leaf_comps: List[Tuple[float, List[Tuple[int, int]]]] = []
+    all_comps: List[Tuple[int, List[Tuple[int, int]]]] = []
 
-    Uses Excess Green (ExG) + border-seeded region growing + hole-filling so interior
-    lesions inside the leaf silhouette remain part of the leaf while exterior background
-    is cleanly excluded.
+    cy_img, cx_img = h / 2.0, w / 2.0
+    max_dist = float(np.hypot(cy_img, cx_img)) + 1e-6
+
+    for r0 in range(h):
+        for c0 in range(w):
+            if not mask[r0, c0] or visited[r0, c0]:
+                continue
+            q: deque[Tuple[int, int]] = deque([(r0, c0)])
+            visited[r0, c0] = True
+            pixels: List[Tuple[int, int]] = []
+            green_hits = 0
+            sum_r = 0
+            sum_c = 0
+            while q:
+                r, c = q.popleft()
+                pixels.append((r, c))
+                sum_r += r
+                sum_c += c
+                if green_leaf[r, c]:
+                    green_hits += 1
+                for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+                    nr, nc = r + dr, c + dc
+                    if 0 <= nr < h and 0 <= nc < w and mask[nr, nc] and not visited[nr, nc]:
+                        visited[nr, nc] = True
+                        q.append((nr, nc))
+            area = len(pixels)
+            if area < min_area:
+                continue
+            all_comps.append((area, pixels))
+            green_ratio = green_hits / float(area)
+            if green_ratio >= 0.14 or green_hits >= max(25, int(h * w * 0.008)):
+                dist_center = float(np.hypot((sum_r / area) - cy_img, (sum_c / area) - cx_img))
+                center_weight = 1.0 - 0.35 * (dist_center / max_dist)
+                score = area * (0.5 + green_ratio) * center_weight
+                leaf_comps.append((score, pixels))
+
+    kept = np.zeros((h, w), dtype=bool)
+    if leaf_comps:
+        leaf_comps.sort(key=lambda x: x[0], reverse=True)
+        top_score = leaf_comps[0][0]
+        # Keep the primary leaf and any other substantial foliage components (>=25% of main leaf score)
+        for score, pixels in leaf_comps:
+            if score >= top_score * 0.25:
+                for r, c in pixels:
+                    kept[r, c] = True
+        return kept
+
+    if all_comps:
+        all_comps.sort(key=lambda x: x[0], reverse=True)
+        for r, c in all_comps[0][1]:
+            kept[r, c] = True
+        return kept
+
+    return mask
+
+
+def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
+    """Segment ONLY the leaf foreground from studio, white, gray, dark, hand, or soil backgrounds.
+
+    Combines chlorophyll detection (ExG), border-seeded background flooding,
+    foliage-verified component filtering, and interior hole-filling so ONLY the leaf
+    silhouette (including its internal lesions) is kept.
     """
     h, w, _ = rgb_float.shape
     r = rgb_float[..., 0]
@@ -178,10 +246,14 @@ def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
     sat = (cmax - cmin) / (cmax + 1e-6)
     exg = 2.0 * g - r - b
 
-    # Strong foliage barrier pixels (green chlorophyll)
-    green_leaf = (exg > 0.035) & (g >= r * 0.98) & (g > b * 1.03) & (cmax > 0.07)
+    # Chlorophyll green leaf pixels
+    green_leaf = (exg > 0.035) & (g >= r * 0.96) & (g > b * 1.04) & (cmax > 0.07)
 
-    # Border pixels that are not green foliage form our background seeds
+    # Non-leaf background cues (sky blue, pure white/gray studio, near-black)
+    sky_blue = (b > g * 1.08) & (b > r * 1.12) & (cmax > 0.25)
+    extreme_backdrop = ((cmax > 0.89) & (sat < 0.14)) | (cmax < 0.05) | sky_blue
+
+    # Border pixels that are not green foliage form background seeds
     border_coords: List[Tuple[int, int]] = []
     for row in range(h):
         border_coords.append((row, 0))
@@ -206,6 +278,7 @@ def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
             & (r >= g * 0.85)
             & (b < g * 0.85)
             & (dist_from_border_all > 0.18)
+            & (~sky_blue)
         )
         foliage_barrier = green_leaf | diseased_leaf_edge
 
@@ -215,7 +288,6 @@ def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
                 bg_flood[row, col] = True
                 q.append((row, col))
 
-        # Flood background inward across non-foliage pixels smoothly connected to border
         while q:
             cr, cc = q.popleft()
             cur_pix = rgb_float[cr, cc]
@@ -230,20 +302,33 @@ def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
                 dist_neighbor = float(np.linalg.norm(nxt_pix - cur_pix))
                 dist_border = float(np.linalg.norm(nxt_pix - border_median))
                 is_neutral_studio = bool(sat[nr, nc] < 0.14 and (cmax[nr, nc] > 0.80 or cmax[nr, nc] < 0.12))
-                if (dist_neighbor <= 0.065 and dist_border <= 0.24) or dist_border <= 0.14 or is_neutral_studio:
+                if (
+                    (dist_neighbor <= 0.065 and dist_border <= 0.24)
+                    or dist_border <= 0.14
+                    or is_neutral_studio
+                    or extreme_backdrop[nr, nc]
+                ):
                     bg_flood[nr, nc] = True
                     q.append((nr, nc))
 
-    # Also remove unattached pure white / pure black backdrop pockets
-    extreme_backdrop = ((cmax > 0.90) & (sat < 0.13)) | (cmax < 0.05)
     raw_leaf = (~bg_flood) & (~extreme_backdrop)
 
-    if raw_leaf.mean() < 0.06:
-        # Extreme close-up where leaf fills the whole frame
-        fallback = (~extreme_backdrop) & (green_leaf | (sat > 0.12))
-        return fallback if fallback.mean() >= 0.06 else np.ones((h, w), dtype=bool)
+    # If border flood missed textured background (e.g., soil/wood/hands), anchor strictly to green-seeded regions
+    if raw_leaf.mean() > 0.78 and green_leaf.mean() > 0.05 and green_leaf.mean() < 0.65:
+        # Grow from green_leaf into adjacent non-background pixels up to a tight radius
+        grown = green_leaf.copy()
+        for _ in range(4):
+            expanded = grown.copy()
+            expanded[1:-1, :] |= grown[:-2, :] | grown[2:, :]
+            expanded[:, 1:-1] |= grown[:, :-2] | grown[:, 2:]
+            grown = expanded & raw_leaf
+        raw_leaf = grown
 
-    cleaned = _keep_major_components(raw_leaf, min_fraction=0.02)
+    if raw_leaf.mean() < 0.04:
+        fallback = (~extreme_backdrop) & (green_leaf | (sat > 0.14))
+        return fallback if fallback.mean() >= 0.04 else np.ones((h, w), dtype=bool)
+
+    cleaned = _keep_leaf_components(raw_leaf, green_leaf, min_fraction=0.015)
     filled = _fill_mask_holes(cleaned)
     return filled
 
@@ -253,14 +338,14 @@ def isolate_leaf_for_inference(
     bg_color: Tuple[int, int, int] = (188, 190, 186),
     padding_ratio: float = 0.20,
 ) -> Image.Image:
-    """Automatically remove background and crop around ONLY the leaf area.
+    """Automatically remove background and tightly crop around ONLY the leaf area.
 
     Steps:
-    1. Segment the leaf foreground via `extract_leaf_mask`.
-    2. Dilate the mask slightly (2 px) so leaf margins & lesions stay intact,
-       then composite onto a neutral PlantVillage-style gray background (`bg_color`).
-    3. Crop squarely around the leaf bounding box with generous padding (`padding_ratio`)
-       so off-center or small leaves fill the model input without clipping edges.
+    1. Segment ONLY the leaf foreground via `extract_leaf_mask`.
+    2. Dilate the mask slightly (2 px) so leaf margins stay intact, then composite
+       onto a neutral PlantVillage-style studio gray background (`bg_color`).
+    3. Crop squarely around the leaf bounding box with clean padding (`padding_ratio`)
+       so the model sees ONLY the leaf area without clipping leaf tips.
     """
     rgb = image.convert("RGB")
     orig_w, orig_h = rgb.size
@@ -275,11 +360,10 @@ def isolate_leaf_for_inference(
     leaf_mask = extract_leaf_mask(small_rgb)
     leaf_fraction = float(leaf_mask.mean())
 
-    # If leaf already fills most of a clean frame (>85%), keep original lighting/framing
-    if leaf_fraction >= 0.85:
+    # Only skip masking if virtually the entire frame (>95%) is already leaf foreground
+    if leaf_fraction >= 0.95:
         return rgb
 
-    # Dilate by 2px so leaf border pixels & tips are never clipped before compositing
     dilated = leaf_mask.copy()
     for _ in range(2):
         step = dilated.copy()
@@ -290,7 +374,7 @@ def isolate_leaf_for_inference(
     mask_full = (
         Image.fromarray(dilated.astype(np.uint8) * 255, mode="L")
         .resize((orig_w, orig_h), resample=Image.Resampling.BILINEAR)
-        .filter(ImageFilter.GaussianBlur(radius=1.5))
+        .filter(ImageFilter.GaussianBlur(radius=1.2))
     )
     alpha = (np.asarray(mask_full, dtype=np.float32) / 255.0)[..., None]
     fg_arr = np.asarray(rgb, dtype=np.float32)
