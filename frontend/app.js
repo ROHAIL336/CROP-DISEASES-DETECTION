@@ -23,10 +23,12 @@ const state = {
   lastDisplayName: "",
   modalRemedy: null,
   abortController: null,
+  deferredInstallPrompt: null,
 };
 
 const el = {
   brandHomeBtn: document.getElementById("brand-home-btn"),
+  installAppBtn: document.getElementById("install-app-btn"),
   apiStatusPill: document.getElementById("api-status-pill"),
   apiStatusText: document.getElementById("api-status-text"),
   toggleApiConfig: document.getElementById("toggle-api-config"),
@@ -256,6 +258,7 @@ function setApiConfigVisible(visible) {
 }
 
 function setStatusPill(variant, text) {
+  if (!el.apiStatusPill || !el.apiStatusText) return;
   el.apiStatusPill.className = `status-pill ${variant}`;
   el.apiStatusText.textContent = text;
 }
@@ -938,10 +941,41 @@ function bindEvents() {
 
   el.brandHomeBtn.addEventListener("click", () => switchTab("diagnose-view"));
 
-  el.apiStatusPill.addEventListener("click", () => {
-    checkApiHealth();
-    loadDiseaseCatalog();
-  });
+  if (el.apiStatusPill) {
+    el.apiStatusPill.addEventListener("click", () => {
+      checkApiHealth();
+      loadDiseaseCatalog();
+    });
+  }
+
+  if (el.installAppBtn) {
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      state.deferredInstallPrompt = event;
+      el.installAppBtn.classList.remove("hidden");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      state.deferredInstallPrompt = null;
+      el.installAppBtn.textContent = "✅ App Installed";
+      setTimeout(() => el.installAppBtn.classList.add("hidden"), 2000);
+    });
+
+    el.installAppBtn.addEventListener("click", async () => {
+      if (state.deferredInstallPrompt) {
+        state.deferredInstallPrompt.prompt();
+        await state.deferredInstallPrompt.userChoice;
+        state.deferredInstallPrompt = null;
+      } else {
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        alert(
+          isIOS
+            ? "To install on iPhone/iPad:\n1. Tap the Share button (⬆️) in Safari\n2. Tap 'Add to Home Screen'\n3. Tap 'Add' — the app icon will appear on your home screen!"
+            : "To install as an App:\n• On Android Chrome: Tap Menu (⋮) → 'Install app' or 'Add to Home screen'.\n• On Windows/Desktop Chrome or Edge: Click the Install icon in the right side of the address bar."
+        );
+      }
+    });
+  }
 
   el.toggleApiConfig.addEventListener("click", () => {
     const isHidden = el.apiConfigBar.classList.contains("hidden");
@@ -1162,6 +1196,9 @@ function init() {
   bindEvents();
   checkApiHealth();
   loadDiseaseCatalog();
+  if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
 }
 
 if (document.readyState === "loading") {
