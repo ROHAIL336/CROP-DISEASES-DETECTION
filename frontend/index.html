@@ -318,11 +318,14 @@
 
             <div id="error-state" class="alert alert-danger hidden" role="alert">
               <div class="alert-content">
-                <h3>Analysis Error</h3>
+                <h3 id="error-title">Analysis Error</h3>
                 <p id="error-message"></p>
                 <div class="inline-actions">
                   <button id="retry-analyze-btn" type="button" class="btn btn-primary btn-sm">
                     Try Again
+                  </button>
+                  <button id="error-upload-leaf-btn" type="button" class="btn btn-secondary btn-sm hidden">
+                    Upload Leaf Photo
                   </button>
                   <button id="error-open-settings-btn" type="button" class="btn btn-ghost btn-sm">
                     API Settings

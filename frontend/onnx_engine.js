@@ -583,6 +583,110 @@
     return { leafMask, rArr, gArr, bArr, sat, cmax };
   }
 
+  function validateLeafImage(img) {
+    const grid = 160;
+    const total = grid * grid;
+    const canvas = document.createElement("canvas");
+    canvas.width = grid;
+    canvas.height = grid;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0, grid, grid);
+    const rgba = ctx.getImageData(0, 0, grid, grid).data;
+
+    let greenCount = 0;
+    let foliageCount = 0;
+    let skinCount = 0;
+    const greenArr = new Uint8Array(total);
+    const foliageArr = new Uint8Array(total);
+
+    for (let i = 0; i < total; i++) {
+      const p = i * 4;
+      const r = rgba[p] / 255.0;
+      const g = rgba[p + 1] / 255.0;
+      const b = rgba[p + 2] / 255.0;
+      const mx = Math.max(r, g, b);
+      const mn = Math.min(r, g, b);
+      const sat = (mx - mn) / (mx + 1e-6);
+      const exg = 2.0 * g - r - b;
+
+      const isGreen =
+        exg > 0.045 && g >= r * 0.96 && g > b * 1.06 && mx > 0.08 && sat > 0.16;
+      const isChlorotic =
+        g > b * 1.30 &&
+        r > b * 1.30 &&
+        sat > 0.25 &&
+        mx > 0.22 &&
+        r <= g * 1.38;
+      const isSkin =
+        r > 0.35 &&
+        g > 0.18 &&
+        b > 0.10 &&
+        r > g * 1.15 &&
+        g > b * 1.05 &&
+        sat > 0.15 &&
+        sat < 0.65;
+
+      if (isGreen) {
+        greenArr[i] = 1;
+        greenCount++;
+      }
+      if (isGreen || isChlorotic) {
+        foliageArr[i] = 1;
+        foliageCount++;
+      }
+      if (isSkin) {
+        skinCount++;
+      }
+    }
+
+    const greenRatio = greenCount / total;
+    const foliageRatio = foliageCount / total;
+    const skinRatio = skinCount / total;
+
+    if (greenRatio < 0.06 && foliageRatio < 0.18) {
+      return {
+        isLeaf: false,
+        message: "Leaf not detected. Please upload a clear photo of a plant or vegetable leaf.",
+      };
+    }
+
+    if (skinRatio > 0.35 && greenRatio < 0.12) {
+      return {
+        isLeaf: false,
+        message: "Leaf not detected. Please upload a close-up photo of a plant leaf instead of people or objects.",
+      };
+    }
+
+    const { leafMask } = extractLeafMask(rgba, grid, grid);
+    let maskArea = 0;
+    let greenInMask = 0;
+    let foliageInMask = 0;
+    for (let i = 0; i < total; i++) {
+      if (leafMask[i]) {
+        maskArea++;
+        if (greenArr[i]) greenInMask++;
+        if (foliageArr[i]) foliageInMask++;
+      }
+    }
+
+    if (maskArea / total < 0.06) {
+      return {
+        isLeaf: false,
+        message: "Leaf not detected. Center a single plant leaf clearly in the photo and try again.",
+      };
+    }
+
+    const safeMask = Math.max(maskArea, 1);
+    if (greenInMask / safeMask < 0.22 && foliageInMask / safeMask < 0.40) {
+      return {
+        isLeaf: false,
+        message: "Leaf not detected. The uploaded image does not appear to contain a plant leaf.",
+      };
+    }
+
+    return { isLeaf: true, message: "Leaf detected." };
+  }
+
   function isolateLeafCanvas(img) {
     const srcW = img.naturalWidth || img.width;
     const srcH = img.naturalHeight || img.height;
@@ -1104,6 +1208,13 @@
       ensureModelLoaded(),
       loadImageElement(file),
     ]);
+
+    const leafCheck = validateLeafImage(img);
+    if (!leafCheck.isLeaf) {
+      const err = new Error(leafCheck.message);
+      err.code = "LEAF_NOT_DETECTED";
+      throw err;
+    }
 
     const isolatedCanvas = isolateLeafCanvas(img);
     const isolatedDataUri = isolatedCanvas.toDataURL("image/png");

@@ -23,7 +23,11 @@ from backend.schemas import (
     TopPrediction,
     TreatmentDetail,
 )
-from utils.gradcam import generate_disease_region_analysis, isolate_leaf_for_inference
+from utils.gradcam import (
+    generate_disease_region_analysis,
+    isolate_leaf_for_inference,
+    validate_leaf_image,
+)
 from utils.predict import (
     DEFAULT_CONFIDENCE_THRESHOLD,
     ModelNotFoundError,
@@ -191,6 +195,10 @@ async def predict_leaf_disease(
         image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw_bytes))).convert("RGB")
     except (UnidentifiedImageError, OSError) as exc:
         raise HTTPException(status_code=400, detail=f"Invalid image file: {exc}") from exc
+
+    is_leaf, leaf_msg = validate_leaf_image(image)
+    if not is_leaf:
+        raise HTTPException(status_code=422, detail=leaf_msg)
 
     # Automatically remove background and crop tightly around ONLY the leaf before inference
     isolated_leaf = isolate_leaf_for_inference(image)

@@ -89,8 +89,10 @@ const el = {
   loadingState: document.getElementById("loading-state"),
   cancelAnalyzeBtn: document.getElementById("cancel-analyze-btn"),
   errorState: document.getElementById("error-state"),
+  errorTitle: document.getElementById("error-title"),
   errorMessage: document.getElementById("error-message"),
   retryAnalyzeBtn: document.getElementById("retry-analyze-btn"),
+  errorUploadLeafBtn: document.getElementById("error-upload-leaf-btn"),
   errorOpenSettingsBtn: document.getElementById("error-open-settings-btn"),
   resultsContent: document.getElementById("results-content"),
 
@@ -736,6 +738,22 @@ function captureCameraFrame() {
   }, "image/png");
 }
 
+function showAnalysisError(message, isLeafMissing = false) {
+  el.resultsContent.classList.add("hidden");
+  if (el.errorTitle) {
+    el.errorTitle.textContent = isLeafMissing ? "🍃 Leaf Not Detected" : "Analysis Error";
+  }
+  el.errorMessage.textContent = message;
+  el.errorState.classList.toggle("alert-warning", isLeafMissing);
+  el.errorState.classList.toggle("alert-danger", !isLeafMissing);
+  if (el.errorUploadLeafBtn) {
+    el.errorUploadLeafBtn.classList.toggle("hidden", !isLeafMissing);
+  }
+  el.retryAnalyzeBtn.classList.toggle("hidden", isLeafMissing);
+  el.errorOpenSettingsBtn.classList.toggle("hidden", isLeafMissing);
+  el.errorState.classList.remove("hidden");
+}
+
 function displayPrediction(data) {
   state.gradcamDataUri = data.gradcam_image_base64 || state.originalPreviewUrl;
   state.lastRemedy = data.remedy || null;
@@ -902,18 +920,23 @@ async function analyzeLeaf() {
         displayPrediction(payload);
         return;
       } catch (innerErr) {
-        el.errorMessage.textContent = innerErr.message;
-        el.errorState.classList.remove("hidden");
+        const isNotLeaf =
+          innerErr.code === "LEAF_NOT_DETECTED" ||
+          /leaf not detected/i.test(innerErr.message || "");
+        showAnalysisError(innerErr.message, isNotLeaf);
       }
     } else if (err instanceof TypeError) {
-      el.errorMessage.textContent =
+      showAnalysisError(
         `Cannot reach the FastAPI backend at ${state.apiBase}. ` +
-        "Start the backend server with `uvicorn backend.main:app --host 127.0.0.1 --port 8000` " +
-        "or deploy with `assets/model.onnx` for browser AI inference.";
-      el.errorState.classList.remove("hidden");
+          "Start the backend server with `uvicorn backend.main:app --host 127.0.0.1 --port 8000` " +
+          "or deploy with `assets/model.onnx` for browser AI inference.",
+        false
+      );
     } else {
-      el.errorMessage.textContent = err.message;
-      el.errorState.classList.remove("hidden");
+      const isNotLeaf =
+        err.code === "LEAF_NOT_DETECTED" ||
+        /leaf not detected/i.test(err.message || "");
+      showAnalysisError(err.message, isNotLeaf);
     }
   } finally {
     state.abortController = null;
@@ -1106,6 +1129,13 @@ function bindEvents() {
     }
   });
   el.retryAnalyzeBtn.addEventListener("click", analyzeLeaf);
+  if (el.errorUploadLeafBtn) {
+    el.errorUploadLeafBtn.addEventListener("click", () => {
+      resetWorkspace();
+      switchInputMode("upload");
+      el.fileInput.click();
+    });
+  }
   el.errorOpenSettingsBtn.addEventListener("click", () => setApiConfigVisible(true));
 
   el.zoomOriginalBtn.addEventListener("click", () => {

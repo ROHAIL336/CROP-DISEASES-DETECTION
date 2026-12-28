@@ -404,6 +404,92 @@ def extract_leaf_mask(rgb_float: np.ndarray) -> np.ndarray:
     return _fill_mask_holes(cleaned, max_hole_fraction=0.25)
 
 
+def validate_leaf_image(image: Image.Image) -> Tuple[bool, str]:
+    """Verify whether the uploaded image actually contains a plant/vegetable leaf.
+
+    Returns `(is_leaf, reason_message)`. Rejects non-leaf images (screenshots, people,
+    bottles, rooms, cars, documents, blank/random objects) so the app never produces
+    a fake disease diagnosis on non-leaf photos.
+    """
+    rgb = image.convert("RGB")
+    grid_size = 160
+    small_rgb = (
+        np.asarray(
+            rgb.resize((grid_size, grid_size), resample=Image.Resampling.BILINEAR),
+            dtype=np.float32,
+        )
+        / 255.0
+    )
+    r = small_rgb[..., 0]
+    g = small_rgb[..., 1]
+    b = small_rgb[..., 2]
+
+    cmax = np.maximum(np.maximum(r, g), b)
+    cmin = np.minimum(np.minimum(r, g), b)
+    sat = (cmax - cmin) / (cmax + 1e-6)
+    exg = 2.0 * g - r - b
+
+    # Chlorophyll green pixels (require sat > 0.16 to ignore pale mint UI badges / tinted plastic)
+    green_leaf = (exg > 0.045) & (g >= r * 0.96) & (g > b * 1.06) & (cmax > 0.08) & (sat > 0.16)
+    # Yellow/olive chlorotic leaf tissue (strictly low blue so skin/tan/white don't match)
+    chlorotic_leaf = (
+        (g > b * 1.30)
+        & (r > b * 1.30)
+        & (sat > 0.25)
+        & (cmax > 0.22)
+        & (r <= g * 1.38)
+    )
+    # Human skin / warm tan heuristic
+    skin_like = (
+        (r > 0.35)
+        & (g > 0.18)
+        & (b > 0.10)
+        & (r > g * 1.15)
+        & (g > b * 1.05)
+        & (sat > 0.15)
+        & (sat < 0.65)
+    )
+
+    green_ratio = float(green_leaf.mean())
+    foliage_ratio = float((green_leaf | chlorotic_leaf).mean())
+    skin_ratio = float(skin_like.mean())
+
+    # 1. Must have meaningful chlorophyll green or combined leaf foliage
+    if green_ratio < 0.06 and foliage_ratio < 0.18:
+        return (
+            False,
+            "Leaf not detected. Please upload a clear photo of a plant or vegetable leaf.",
+        )
+
+    # 2. Reject portraits / hands / skin-dominated photos without real green leaf area
+    if skin_ratio > 0.35 and green_ratio < 0.12:
+        return (
+            False,
+            "Leaf not detected. Please upload a close-up photo of a plant leaf instead of people or objects.",
+        )
+
+    # 3. Verify the segmented foreground mask actually looks like a leaf
+    leaf_mask = extract_leaf_mask(small_rgb)
+    mask_ratio = float(leaf_mask.mean())
+    if mask_ratio < 0.06:
+        return (
+            False,
+            "Leaf not detected. Center a single plant leaf clearly in the photo and try again.",
+        )
+
+    mask_area = max(int(leaf_mask.sum()), 1)
+    green_in_mask = float((green_leaf & leaf_mask).sum()) / mask_area
+    foliage_in_mask = float(((green_leaf | chlorotic_leaf) & leaf_mask).sum()) / mask_area
+
+    if green_in_mask < 0.22 and foliage_in_mask < 0.40:
+        return (
+            False,
+            "Leaf not detected. The uploaded image does not appear to contain a plant leaf.",
+        )
+
+    return True, "Leaf detected."
+
+
 def isolate_leaf_for_inference(
     image: Image.Image,
     bg_color: Tuple[int, int, int] = (188, 190, 186),
